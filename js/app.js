@@ -54,7 +54,7 @@ import {
 import { t, initI18n, setLanguage, getLanguage, onLanguageChange, getLanguages } from './i18n.js';
 import { locateByIp } from './geo-fallback.js';
 import { applyDeviceProfile } from './device-profiler.js';
-import { initBlueprint, updateBlueprint, renderBlueprintTool, openBondMessages, openRedeemAdmin } from './blueprint.js';
+import { initBlueprint, updateBlueprint, renderBlueprintTool, openBondMessages } from './blueprint.js';
 import { totalUnread, latestUnread, getBonds } from './bond.js';
 import {
   isSupabaseConfigured,
@@ -414,18 +414,15 @@ export async function initApp() {
     rerender: rerenderDynamicContent,
     // 摇一摇等原生手势触发刷新时复用同一条静默刷新链路
     refresh: () => { if (state.currentCity) void loadWeather(state.currentCity, false, true); },
+    // 蓝图内部跳到某个工具页（如牵手页里的兑换码按钮）
+    navigate: openTool,
   });
   setupDiscover();
-  // 主站深链（v2.9.10）：?admin=1 直接打开兑换码管理面板；?redeem=1 只打开兑换页。
-  // 只在网页版带查询串时生效，App 内加载本地 index.html 不受影响。
+  // 主站深链（v2.9.11）：?redeem=1 直接打开兑换页。
+  // 管理后台已迁到 api.apexon.qzz.io/admin，天气站不再暴露任何管理入口。
   try {
     const params = new URLSearchParams(location.search);
-    if (params.get('admin') === '1') {
-      openTool('redeem');
-      openRedeemAdmin();
-    } else if (params.get('redeem') === '1') {
-      openTool('redeem');
-    }
+    if (params.get('redeem') === '1') openTool('redeem');
   } catch {
     // 查询串异常不影响启动
   }
@@ -4049,6 +4046,7 @@ function setupSyncGroup() {
  * 不再需要手写 HTML，也不会因为条目增加而撑高设置页。
  */
 const CHANGELOG_RELEASES = [
+  { version: '2.9.11', date: '2026-12-03', key: 'changelog.v2911', kind: 'improve' },
   { version: '2.9.10', date: '2026-12-03', key: 'changelog.v2910', kind: 'fix' },
   { version: '2.9.9', date: '2026-11-21', key: 'changelog.v299', kind: 'improve' },
   { version: '2.9.8', date: '2026-11-20', key: 'changelog.v298', kind: 'improve' },

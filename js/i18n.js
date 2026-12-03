@@ -5989,6 +5989,60 @@ const V2910_CHANGELOG = {
   ],
 };
 
+/** v2.9.11 —— 管理后台并入控制台 / 兑换入口移到牵手页 / 删除与拉黑 */
+const V2911_CHANGELOG = {
+  'zh-CN': [
+    '管理后台整体搬到 api.apexon.qzz.io/admin：兑换码、IP 封禁、牵手会话与公告都在控制台里，天气站不再暴露任何管理入口。',
+    '兑换码入口移到「牵手」页；发现页只留一个不显眼的入口。',
+    '牵手聊天新增「⋯」菜单：可以删除对话（双方记录都清空，连接还在），也可以拉黑对方（随时解除）。',
+  ],
+  'zh-TW': [
+    '管理後台整體搬到 api.apexon.qzz.io/admin：兌換碼、IP 封禁、牽手會話與公告都在控制台裡，天氣站不再暴露任何管理入口。',
+    '兌換碼入口移到「牽手」頁；發現頁只留一個不顯眼的入口。',
+    '牽手聊天新增「⋯」選單：可以刪除對話（雙方記錄都清空，連接還在），也可以封鎖對方（隨時解除）。',
+  ],
+  'en': [
+    'Admin console moved to api.apexon.qzz.io/admin — codes, IP bans, bond threads and notices all live there; the weather site exposes no admin entry at all.',
+    'Redeem moved into Hand in hand; Discover keeps only a quiet link.',
+    'Chats now have a “⋯” menu: delete the conversation (cleared on both sides, the connection stays) or block the other person (undo anytime).',
+  ],
+  'ja': [
+    '管理画面は api.apexon.qzz.io/admin に集約：コード、IP ブロック、つながりのスレッド、お知らせはすべてコンソールで管理し、天気サイトには管理入口を出しません。',
+    '引き換えコードの入口を「ハンド・イン・ハンド」へ移動。発見ページには控えめなリンクだけ残しました。',
+    'チャットに「⋯」メニューを追加：会話の削除（双方の履歴を消去、つながりは維持）と相手のブロック（いつでも解除可）ができます。',
+  ],
+  'ko': [
+    '관리 화면을 api.apexon.qzz.io/admin으로 모았습니다. 코드, IP 차단, 연결 대화, 공지를 콘솔에서 관리하며 날씨 사이트에는 관리 입구가 없습니다.',
+    '교환 코드 입구를 「손잡기」로 옮겼고, 발견 페이지에는 눈에 띄지 않는 링크만 남겼습니다.',
+    '채팅에 「⋯」 메뉴 추가: 대화 삭제(양쪽 기록 삭제, 연결 유지)와 상대 차단(언제든 해제 가능).',
+  ],
+  'fr': [
+    "La console d'administration est désormais sur api.apexon.qzz.io/admin : codes, blocage d'IP, fils de lien et annonces y sont gérés ; le site météo n'expose plus aucune entrée d'admin.",
+    "Le code d'échange passe dans « Main dans la main » ; Découvrir ne garde qu'un lien discret.",
+    "Le chat gagne un menu « ⋯ » : supprimer la conversation (effacée des deux côtés, le lien reste) ou bloquer l'autre personne (annulable à tout moment).",
+  ],
+  'de': [
+    'Der Admin-Bereich ist jetzt unter api.apexon.qzz.io/admin: Codes, IP-Sperren, Verbindungs-Threads und Hinweise werden dort verwaltet; die Wetterseite zeigt keinen Admin-Zugang mehr.',
+    'Einlösecode wandert zu „Hand in Hand“; Entdecken behält nur einen unauffälligen Link.',
+    'Der Chat hat nun ein „⋯“-Menü: Unterhaltung löschen (beidseitig geleert, Verbindung bleibt) oder die andere Person blockieren (jederzeit aufhebbar).',
+  ],
+  'es': [
+    'El panel de administración pasa a api.apexon.qzz.io/admin: códigos, bloqueo de IP, hilos de vínculo y avisos se gestionan allí; la web del tiempo ya no expone ningún acceso de admin.',
+    'El canje se mueve a «Mano a mano»; Descubrir solo conserva un enlace discreto.',
+    'El chat añade un menú «⋯»: borrar la conversación (se vacía en ambos lados, el vínculo sigue) o bloquear a la otra persona (se puede deshacer cuando quieras).',
+  ],
+  'pt': [
+    'O painel de administração passa para api.apexon.qzz.io/admin: códigos, bloqueio de IP, conversas de ligação e avisos ficam lá; o site do tempo deixa de expor qualquer entrada de admin.',
+    'O resgate passa para «De mãos dadas»; Descobrir mantém apenas um link discreto.',
+    'O chat ganha um menu «⋯»: apagar a conversa (limpa dos dois lados, a ligação mantém-se) ou bloquear a outra pessoa (podes desfazer quando quiseres).',
+  ],
+  'ru': [
+    'Админ-панель переехала на api.apexon.qzz.io/admin: коды, блокировки IP, ветки связи и объявления теперь там; погодный сайт больше не показывает вход для админа.',
+    'Код активации переехал в «Рука в руке»; в «Обзоре» осталась только незаметная ссылка.',
+    'В чате появилось меню «⋯»: удалить переписку (очищается у обоих, связь остаётся) или заблокировать собеседника (можно снять в любой момент).',
+  ],
+};
+
 /** v2.9.9 —— 牵手称呼改为自己的备注 */
 const V299_CHANGELOG = {
   'zh-CN': [
@@ -6254,6 +6308,7 @@ const SYNC_EXTRA = {
   TRANSLATIONS[lang]['changelog.v298'] = V298_CHANGELOG[lang] || V298_CHANGELOG.en;
   TRANSLATIONS[lang]['changelog.v299'] = V299_CHANGELOG[lang] || V299_CHANGELOG.en;
   TRANSLATIONS[lang]['changelog.v2910'] = V2910_CHANGELOG[lang] || V2910_CHANGELOG.en;
+  TRANSLATIONS[lang]['changelog.v2911'] = V2911_CHANGELOG[lang] || V2911_CHANGELOG.en;
   Object.assign(TRANSLATIONS[lang], SYNC_EXTRA[lang] || SYNC_EXTRA.en);
   Object.assign(TRANSLATIONS[lang], CHANGELOG_UI_STRINGS[lang] || CHANGELOG_UI_STRINGS.en);
 });

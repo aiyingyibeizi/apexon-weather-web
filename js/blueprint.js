@@ -102,29 +102,6 @@ const BT = {
   'redeem.err.used': ['这串码已经被用过了', '這串碼已經被用過了', 'This code was already used'],
   'redeem.err.net': ['网络没接上，过会儿再试', '網路沒接上，過會兒再試', 'Network dropped — try again'],
   'redeem.err.server': ['服务器没回应，过会儿再试', '伺服器沒回應，過會兒再試', 'Server did not answer — try again'],
-  'redeem.adminEntry': ['管理入口', '管理入口', 'Admin'],
-  'redeem.adminTitle': ['兑换码管理', '兌換碼管理', 'Code admin'],
-  'redeem.adminToken': ['管理密钥', '管理金鑰', 'Admin token'],
-  'redeem.adminLogin': ['进入', '進入', 'Enter'],
-  'redeem.adminBad': ['密钥不对', '金鑰不對', 'Wrong token'],
-  'redeem.logout': ['退出管理', '退出管理', 'Sign out'],
-  'redeem.overview': ['总览', '總覽', 'Overview'],
-  'redeem.gen': ['生成兑换码', '產生兌換碼', 'Generate codes'],
-  'redeem.count': ['数量', '數量', 'Count'],
-  'redeem.ttl': ['有效期（天）', '有效期（天）', 'Valid days'],
-  'redeem.generated': ['已生成，点一下复制', '已產生，點一下複製', 'Generated — tap to copy'],
-  'redeem.codes': ['兑换码列表', '兌換碼列表', 'Codes'],
-  'redeem.revoke': ['作废', '作廢', 'Revoke'],
-  'redeem.unban': ['解封', '解封', 'Unban'],
-  'redeem.ban': ['封禁', '封禁', 'Ban'],
-  'redeem.ip': ['IP', 'IP', 'IP'],
-  'redeem.reason': ['原因', '原因', 'Reason'],
-  'redeem.hours': ['时长（小时，0 = 永久）', '時長（小時，0 = 永久）', 'Hours (0 = forever)'],
-  'redeem.banned': ['封禁列表', '封禁列表', 'Banned'],
-  'redeem.ips': ['活跃 IP', '活躍 IP', 'Active IPs'],
-  'redeem.empty': ['暂无数据', '暫無資料', 'Nothing yet'],
-  'redeem.loading': ['读取中…', '讀取中…', 'Loading…'],
-  'redeem.fail': ['操作没成功，过会儿再试', '操作沒成功，過會兒再試', 'That did not work — try again'],
   'letter.placeholder': ['写一句给以后的话…', '寫一句給以後的話…', 'One line for later…'],
   'letter.seal': ['封存', '封存', 'Seal'],
   'letter.month': ['一个月后', '一個月後', 'In a month'],
@@ -282,6 +259,20 @@ const BT = {
   'care.undoBtn': ['撤销', '撤銷', 'Undo'],
   'care.undoDone': ['已恢复', '已恢復', 'Restored'],
   'bond.keep': ['这些话只保留 30 天，之后自动消失', '這些話只保留 30 天，之後自動消失', 'Messages stay for 30 days, then vanish'],
+  'bond.manage': ['管理这段对话', '管理這段對話', 'Manage this chat'],
+  'bond.deleteThread': ['删除对话', '刪除對話', 'Delete chat'],
+  'bond.deleteHint': ['双方的这段聊天记录都会清空，连接还在。', '雙方的這段聊天記錄都會清空，連接還在。', 'Both sides lose this chat history — the connection remains.'],
+  'bond.block': ['拉黑', '封鎖', 'Block'],
+  'bond.unblock': ['解除拉黑', '解除封鎖', 'Unblock'],
+  'bond.blockHint': ['拉黑后 TA 不能再给你发消息，你可以随时解除。', '封鎖後 TA 不能再給你傳訊息，你可以隨時解除。', 'Once blocked, they can’t message you. You can undo this anytime.'],
+  'bond.unblockHint': ['解除后 TA 可以继续给你发消息。', '解除後 TA 可以繼續給你傳訊息。', 'They can message you again.'],
+  'bond.blocked': ['已拉黑', '已封鎖', 'Blocked'],
+  'bond.unblocked': ['已解除拉黑', '已解除封鎖', 'Unblocked'],
+  'bond.deleted': ['对话已删除', '對話已刪除', 'Chat deleted'],
+  'bond.fail': ['操作没成功，过会儿再试', '操作沒成功，過會兒再試', 'That did not work — try again'],
+  'bond.blockedNote': ['你已拉黑 TA，TA 的消息不会显示。', '你已封鎖 TA，TA 的訊息不會顯示。', 'You blocked them — their messages won’t arrive.'],
+  'bond.blockedByPeerNote': ['现在发不出去，过一会儿再试。', '現在發不出去，過一會兒再試。', 'You can’t send right now — try again later.'],
+  'redeem.weakEntry': ['有兑换码？点这里兑换', '有兌換碼？點這裡兌換', 'Have a code? Redeem it'],
   'bond.autoSent': ['提醒送到了', '提醒送到了', 'Reminder sent'],
   'bond.autoFail': ['提醒没送出去，天气照常看', '提醒沒送出去，天氣照常看', 'Reminder not sent — weather is fine'],
   'bond.autoPrefix': ['让我和你说一声：', '讓我和你說一聲：', 'Just a note: '],
@@ -1583,6 +1574,7 @@ function renderBondTool() {
       <div class="bp-actions">
         <button type="button" class="bp-btn bp-btn--primary" data-bp="bond-create">${esc(bt('bond.create'))}</button>
         <button type="button" class="bp-btn" data-bp="bond-join">${esc(bt('bond.join'))}</button>
+        <button type="button" class="bp-btn" data-bp="bond-redeem">${esc(bt('tool.redeem'))}</button>
       </div>
       <p class="bp-line--dim" style="margin-top:0.75rem">${esc(bt('bond.rule'))} · ${BOND.remainingToday()} ${esc(bt('bond.lines'))}</p>
     </div>
@@ -1883,6 +1875,13 @@ function openThreadSheet(bondId) {
       ['care', 'bond.line.sleep'],
       ['warm', 'bond.line.miss'],
     ];
+    // 拉黑后双方都发不出、也收不到；被对方拉黑时不点破，只提示暂时发不出去
+    const blocked = !!bond.blockedByMe || !!bond.blockedByPeer;
+    const note = bond.blockedByMe
+      ? bt('bond.blockedNote')
+      : bond.blockedByPeer
+        ? bt('bond.blockedByPeerNote')
+        : '';
     return `
       <div class="bp-chat">
         <div class="bp-chat__head">
@@ -1891,10 +1890,14 @@ function openThreadSheet(bondId) {
             <div class="bp-chat__name">${esc(peer)}</div>
             <div class="bp-chat__sub">${esc(bt('bond.active'))} · ${esc(bt('bond.rule'))}</div>
           </div>
+          <button type="button" class="icon-btn" data-chat-more aria-label="${esc(bt('bond.manage'))}" style="margin-left:auto" title="${esc(bt('bond.manage'))}">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:1.25rem;height:1.25rem"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg>
+          </button>
         </div>
+        ${note ? `<p class="bp-line--dim" style="padding:var(--space-2) 0 0">${esc(note)}</p>` : ''}
         <div class="bp-chat__list">${thread}</div>
       </div>
-      <div class="bp-chat__composer">
+      ${blocked ? '' : `<div class="bp-chat__composer">
         <div class="bp-chips bp-chat__tpls">
           ${tpls.map(([kind, key]) => `<button type="button" class="bp-btn bp-btn--ghost" data-tpl="${kind}" data-tpl-text="${esc(bt(key))}">${esc(bt(`bond.tpl.${kind}`))}</button>`).join('')}
         </div>
@@ -1907,7 +1910,7 @@ function openThreadSheet(bondId) {
           </button>
         </div>
         <p class="bp-line--dim bp-chat__note">${esc(bt('bond.remaining'))} ${BOND.remainingToday()} ${esc(bt('bond.lines'))} · ${esc(bt('bond.keep'))}</p>
-      </div>
+      </div>`}
     `;
   };
 
@@ -1929,6 +1932,10 @@ function openThreadSheet(bondId) {
   };
 
   overlay.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-chat-more]')) {
+      openThreadMenu(bondId);
+      return;
+    }
     const tpl = e.target.closest('[data-tpl]');
     if (tpl) {
       const input = $('#bp-msg-input', overlay);
@@ -1946,6 +1953,46 @@ function openThreadSheet(bondId) {
     if (e.target?.id !== 'bp-msg-input') return;
     e.preventDefault();
     void send();
+  });
+}
+
+/**
+ * 牵手对话的「⋯」菜单：删除对话 / 拉黑。
+ * 拉黑是用户之间的（微信式），与后台的 IP 封禁无关；
+ * 删除对话会让双方都清空这段记录，但连接本身保留。
+ */
+function openThreadMenu(bondId) {
+  const bond = BOND.getBonds().find((b) => b.id === bondId);
+  if (!bond) return;
+  const blocked = !!bond.blockedByMe;
+  const overlay = openSheet({
+    title: bt('bond.manage'),
+    html: `
+      <div class="bp-actions" style="flex-direction:column;align-items:stretch">
+        <button type="button" class="bp-btn" data-thread-block>${esc(bt(blocked ? 'bond.unblock' : 'bond.block'))}</button>
+        <button type="button" class="bp-btn bp-btn--danger" data-thread-delete>${esc(bt('bond.deleteThread'))}</button>
+      </div>
+      <p class="bp-line--dim" style="margin-top:var(--space-3)">${esc(bt(blocked ? 'bond.unblockHint' : 'bond.blockHint'))}</p>
+      <p class="bp-line--dim" style="margin-top:var(--space-2)">${esc(bt('bond.deleteHint'))}</p>
+    `,
+  });
+
+  overlay.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-thread-block]')) {
+      const ok = blocked ? await BOND.unblockBond(bondId) : await BOND.blockBond(bondId);
+      closeSheet();
+      api?.toast?.(ok ? bt(blocked ? 'bond.unblocked' : 'bond.blocked') : bt('bond.fail'), 1600);
+      if (ok) openThreadSheet(bondId);
+      return;
+    }
+    if (e.target.closest('[data-thread-delete]')) {
+      if (!window.confirm(`${bt('bond.deleteThread')}\n${bt('bond.deleteHint')}`)) return;
+      await BOND.deleteThread(bondId);
+      closeSheet();
+      api?.toast?.(bt('bond.deleted'), 1600);
+      // 重新打开对话，让被清空的气泡立即生效
+      openThreadSheet(bondId);
+    }
   });
 }
 
@@ -2785,16 +2832,9 @@ function renderRedeemTool() {
             <button type="button" class="bp-btn bp-btn--primary" data-bp="redeem-submit">${esc(bt('redeem.submit'))}</button>
           </div>
         </div>`}
-    </div>
-    <div class="card">
-      <div class="card__title">${esc(bt('redeem.adminEntry'))}</div>
-      <div class="bp-actions">
-        <button type="button" class="bp-btn" data-bp="redeem-admin">${esc(bt('redeem.adminTitle'))}</button>
-      </div>
     </div>`;
 
   body.querySelector('[data-bp="redeem-submit"]')?.addEventListener('click', submitRedeem);
-  body.querySelector('[data-bp="redeem-admin"]')?.addEventListener('click', openAdminSheet);
   body.querySelector('[data-bp="redeem-clear"]')?.addEventListener('click', openRedeemClear);
   const input = body.querySelector('#redeem-code');
   input?.addEventListener('keydown', (e) => {
@@ -2840,245 +2880,6 @@ function openRedeemClear() {
       });
     },
   });
-}
-
-/** 主站深链 ?admin=1 用：先落到兑换码页，再直接打开管理面板 */
-export function openRedeemAdmin() {
-  renderRedeemTool();
-  openAdminSheet();
-}
-
-function adminLoginHTML() {
-  return `
-    <p class="bp-line--dim">${esc(bt('redeem.adminToken'))}</p>
-    <input id="ra-token" class="bp-input" type="password" autocomplete="off" spellcheck="false" style="margin-top:8px">
-    <div class="bp-actions" style="margin-top:var(--space-3)">
-      <button type="button" class="bp-btn bp-btn--primary" data-ra="login">${esc(bt('redeem.adminLogin'))}</button>
-    </div>
-    <p class="tool__hint" id="ra-tip"></p>`;
-}
-
-function adminPanelHTML() {
-  return `
-    <div data-ra-root>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        <span class="bp-line--dim" id="ra-overview">${esc(bt('redeem.loading'))}</span>
-        <button type="button" class="bp-btn" data-ra="logout">${esc(bt('redeem.logout'))}</button>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <div class="card__title">${esc(bt('redeem.gen'))}</div>
-        <div class="bp-actions">
-          <input id="ra-count" class="bp-input" type="number" min="1" max="100" value="1" style="width:72px" aria-label="${esc(bt('redeem.count'))}">
-          <input id="ra-ttl" class="bp-input" type="number" min="1" max="3650" value="30" style="width:88px" aria-label="${esc(bt('redeem.ttl'))}">
-          <button type="button" class="bp-btn bp-btn--primary" data-ra="gen">${esc(bt('redeem.gen'))}</button>
-        </div>
-        <div id="ra-gen" style="margin-top:8px"></div>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <div class="card__title">${esc(bt('redeem.codes'))}</div>
-        <div id="ra-codes" class="bp-line--dim">${esc(bt('redeem.loading'))}</div>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <div class="card__title">${esc(bt('redeem.ban'))}</div>
-        <div class="bp-actions">
-          <input id="ra-ip" class="bp-input" placeholder="${esc(bt('redeem.ip'))}" style="flex:1;min-width:110px">
-          <input id="ra-hours" class="bp-input" type="number" min="0" value="0" style="width:88px" aria-label="${esc(bt('redeem.hours'))}">
-          <button type="button" class="bp-btn" data-ra="ban">${esc(bt('redeem.ban'))}</button>
-        </div>
-        <div id="ra-banned" style="margin-top:8px"></div>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <div class="card__title">${esc(bt('redeem.ips'))}</div>
-        <div id="ra-ips" class="bp-line--dim">${esc(bt('redeem.loading'))}</div>
-      </div>
-    </div>`;
-}
-
-function adminRow(left, right, action, arg) {
-  return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)">
-    <span style="flex:1;min-width:0">${left}</span>
-    ${action ? `<button type="button" class="bp-btn" data-ra="${esc(action)}" data-arg="${esc(arg || '')}">${esc(bt(action === 'unban' ? 'redeem.unban' : action === 'revoke' ? 'redeem.revoke' : 'redeem.ban'))}</button>` : ''}
-    ${right || ''}
-  </div>`;
-}
-
-function openAdminSheet() {
-  const token = REDEEM.getAdminToken();
-  openSheet({
-    title: bt('redeem.adminTitle'),
-    html: token ? adminPanelHTML() : adminLoginHTML(),
-    onMount: (overlay) => {
-      if (token) mountAdminPanel(overlay);
-      else mountAdminLogin(overlay);
-    },
-  });
-}
-
-function mountAdminLogin(overlay) {
-  const input = overlay.querySelector('#ra-token');
-  const tip = overlay.querySelector('#ra-tip');
-  const submit = async () => {
-    const value = String(input?.value || '').trim();
-    if (!value) return;
-    if (tip) tip.textContent = bt('redeem.loading');
-    const res = await REDEEM.admin(value, { action: 'overview' });
-    if (!res.ok) {
-      if (tip) tip.textContent = bt(res.error === 'bad_token' ? 'redeem.adminBad' : 'redeem.fail');
-      return;
-    }
-    REDEEM.setAdminToken(value);
-    closeSheet();
-    openAdminSheet();
-  };
-  overlay.querySelector('[data-ra="login"]')?.addEventListener('click', submit);
-  input?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      void submit();
-    }
-  });
-  input?.focus?.();
-}
-
-function mountAdminPanel(overlay) {
-  const root = overlay.querySelector('[data-ra-root]');
-  if (!root) return;
-  let busy = false;
-
-  const paint = async () => {
-    const token = REDEEM.getAdminToken();
-    const [ov, codes, banned, ips] = await Promise.all([
-      REDEEM.admin(token, { action: 'overview' }),
-      REDEEM.admin(token, { action: 'list_codes', limit: 20 }),
-      REDEEM.admin(token, { action: 'list_banned' }),
-      REDEEM.admin(token, { action: 'list_ips', limit: 20 }),
-    ]);
-    if (ov.status === 401) {
-      REDEEM.clearAdminToken();
-      closeSheet();
-      openAdminSheet();
-      return;
-    }
-
-    const counts = (ov.ok && ov.data && ov.data.counts) || {};
-    const ovHost = overlay.querySelector('#ra-overview');
-    if (ovHost) {
-      ovHost.textContent = ov.ok
-        ? `${bt('redeem.banned')} ${Number(counts.bannedIps) || 0} · ${bt('redeem.ips')} ${Number(counts.activeIps) || 0} · ${bt('redeem.codes')} ${Number(counts.redeemCodesTotal) || 0} / ${Number(counts.redeemCodesUsed) || 0}`
-        : bt('redeem.fail');
-    }
-
-    const codeItems = (codes.ok && codes.data && codes.data.items) || [];
-    const codesHost = overlay.querySelector('#ra-codes');
-    if (codesHost) {
-      codesHost.innerHTML = codeItems.length
-        ? codeItems.map((c) => adminRow(
-          `<b style="font-family:var(--font-mono);font-size:var(--text-xs)">${esc(String(c.hash || '').slice(0, 10))}</b><br>
-           <span class="bp-line--dim">${esc(new Date(Number(c.createdAt) || 0).toLocaleString())}</span>`,
-          `<span style="font-size:var(--text-xs);color:${c.used ? '#f2b07a' : 'rgba(255,255,255,.55)'}">${c.used ? '●' : '○'}</span>`,
-          c.used ? '' : 'revoke',
-          c.hash,
-        )).join('')
-        : `<p class="bp-line--dim">${esc(bt('redeem.empty'))}</p>`;
-    }
-
-    const bannedItems = (banned.ok && banned.data && banned.data.items) || [];
-    const bannedHost = overlay.querySelector('#ra-banned');
-    if (bannedHost) {
-      bannedHost.innerHTML = bannedItems.length
-        ? bannedItems.map((b) => adminRow(
-          `<b style="font-family:var(--font-mono);font-size:var(--text-xs)">${esc(b.ip || '')}</b><br>
-           <span class="bp-line--dim">${esc(b.reason || '')} · ${esc(new Date(Number(b.bannedAt) || 0).toLocaleString())}</span>`,
-          '',
-          'unban',
-          b.ip,
-        )).join('')
-        : `<p class="bp-line--dim">${esc(bt('redeem.empty'))}</p>`;
-    }
-
-    const ipItems = (ips.ok && ips.data && ips.data.items) || [];
-    const ipsHost = overlay.querySelector('#ra-ips');
-    if (ipsHost) {
-      ipsHost.innerHTML = ipItems.length
-        ? ipItems.map((x) => adminRow(
-          `<b style="font-family:var(--font-mono);font-size:var(--text-xs)">${esc(x.ip || '')}</b><br>
-           <span class="bp-line--dim">${esc(new Date(Number(x.lastSeen) || 0).toLocaleString())} · ${Number(x.count) || 0}</span>`,
-          '',
-          'fill',
-          x.ip,
-        )).join('')
-        : `<p class="bp-line--dim">${esc(bt('redeem.empty'))}</p>`;
-    }
-  };
-
-  overlay.addEventListener('click', async (e) => {
-    const copyBox = e.target.closest('.ra-code');
-    if (copyBox && copyBox.dataset.code) {
-      await copyText(copyBox.dataset.code);
-      return;
-    }
-
-    const btn = e.target.closest('[data-ra]');
-    if (!btn) return;
-    const action = btn.dataset.ra;
-    const arg = btn.dataset.arg || '';
-
-    if (action === 'logout') {
-      REDEEM.clearAdminToken();
-      closeSheet();
-      openAdminSheet();
-      return;
-    }
-    if (action === 'fill') {
-      const ipInput = overlay.querySelector('#ra-ip');
-      if (ipInput) ipInput.value = arg;
-      return;
-    }
-    if (busy) return;
-    busy = true;
-    btn.disabled = true;
-
-    try {
-      const token = REDEEM.getAdminToken();
-      if (action === 'gen') {
-        const count = Number(overlay.querySelector('#ra-count')?.value) || 1;
-        const ttlDays = Number(overlay.querySelector('#ra-ttl')?.value) || 30;
-        const res = await REDEEM.admin(token, { action: 'gen_code', count, ttlDays });
-        const genHost = overlay.querySelector('#ra-gen');
-        if (res.ok && genHost) {
-          const list = (res.data.codes || []).map((c) => c.code);
-          genHost.innerHTML = list.length
-            ? `<p class="bp-line--dim">${esc(bt('redeem.generated'))}</p>
-               <div class="ra-code" data-code="${esc(list.join('\n'))}"
-                 style="margin-top:6px;font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.7;word-break:break-all;cursor:pointer">${list.map((c) => esc(c)).join('<br>')}</div>`
-            : `<p class="bp-line--dim">${esc(bt('redeem.empty'))}</p>`;
-          await paint();
-        } else {
-          api?.toast?.(bt('redeem.fail'), 1600);
-        }
-      } else if (action === 'revoke') {
-        await REDEEM.admin(token, { action: 'revoke_code', hash: arg });
-        await paint();
-      } else if (action === 'ban') {
-        const ip = String(overlay.querySelector('#ra-ip')?.value || '').trim();
-        const hours = Number(overlay.querySelector('#ra-hours')?.value) || 0;
-        if (!ip) {
-          api?.toast?.(bt('redeem.ip'), 1400);
-        } else {
-          await REDEEM.admin(token, { action: 'ban_ip', ip, ttlHours: hours, reason: 'manual' });
-          await paint();
-        }
-      } else if (action === 'unban') {
-        await REDEEM.admin(token, { action: 'unban_ip', ip: arg });
-        await paint();
-      }
-    } finally {
-      busy = false;
-      btn.disabled = false;
-    }
-  });
-
-  void paint();
 }
 
 /* ------------------------------------------------ 工具页入口 */
@@ -3150,7 +2951,7 @@ const DISCOVER_GROUPS = [
   ['discover.group.relations', ['people', 'bond', 'board', 'letters']],
   ['discover.group.memory', ['diary', 'album', 'wrapped', 'warnings', 'colors', 'promises']],
   ['discover.group.climate', ['calendar', 'climate', 'compare', 'citycompare', 'watch', 'aqimap', 'sunmoon']],
-  ['discover.group.tools', ['life', 'widget', 'sharecard', 'sky', 'redeem']],
+  ['discover.group.tools', ['life', 'widget', 'sharecard', 'sky']],
 ];
 
 function toolTitle(id) {
@@ -3230,7 +3031,11 @@ function renderDiscoverPage() {
         <span class="disc-sec__count">${ids.length}</span>
       </div>
       <div class="disc-row">${ids.map(toolCardHTML).join('')}</div>
-    </section>`).join('');
+    </section>`).join('')
+    // 兑换码主入口在「牵手」页；这里只留一个不显眼的弱入口
+    + `<div style="display:flex;justify-content:center;margin:var(--space-2) 0 var(--space-5);opacity:0.55">
+         <button type="button" class="bp-btn bp-btn--ghost" data-bp="redeem-weak">${esc(bt('redeem.weakEntry'))}</button>
+       </div>`;
   renderDiscoverHero(api?.getState?.()?.weather);
 }
 
@@ -3277,6 +3082,8 @@ function setupDelegates() {
       }
       if (kind === 'bond-create') openBondCreate();
       if (kind === 'bond-join') openBondJoin();
+      if (kind === 'bond-redeem') api?.navigate?.('redeem');
+      if (kind === 'redeem-weak') api?.navigate?.('redeem');
       if (kind === 'sky-close') closeSky();
       return;
     }

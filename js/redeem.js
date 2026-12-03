@@ -1,14 +1,15 @@
 /**
- * APEXON Weather · 兑换码与管理后台数据层（v2.9.10）
+ * APEXON Weather · 兑换码数据层（v2.9.11）
  *
  * 后端是 Cloudflare Worker：https://weather-api.apexon.qzz.io
- *   POST /redeem  { code, deviceId }        → 一次性核销，返回 { ok, unlimited, plan }
- *   POST /admin   { action, ..., adminToken } → 管理操作
+ *   POST /redeem  { code, deviceId }  → 一次性核销，返回 { ok, unlimited, plan }
+ *
+ * 管理端已迁到 api.apexon.qzz.io/admin（控制台服务端代理），
+ * 天气站不再持有、也不再向浏览器索取任何管理密钥。
  *
  * 设计约束：
  *  - 兑换结果只落本机 localStorage：一个码全局只能用一次（由服务端保证），
  *    网页版与 App 各自保存自己的兑换状态，不做跨设备同步；
- *  - 管理密钥只进 sessionStorage，关闭标签页即失效，绝不写进 localStorage；
  *  - 所有网络失败都返回结构化错误，不抛异常，界面只负责映射文案。
  */
 
@@ -17,7 +18,6 @@ import { storage } from './common.js';
 
 const API = 'https://weather-api.apexon.qzz.io';
 const KEY = 'apexon.redeem.v1';
-const ADMIN_KEY = 'apexon.redeem.admin';
 
 function post(path, body, timeout = 8000) {
   const controller = new AbortController();
@@ -86,47 +86,4 @@ export async function redeem(code) {
   if (err === 'code_already_used') return { ok: false, error: 'used' };
   if (status >= 500) return { ok: false, error: 'server' };
   return { ok: false, error: 'net' };
-}
-
-/* ------------------------------------------------------ 管理后台 */
-
-export function getAdminToken() {
-  try {
-    return sessionStorage.getItem(ADMIN_KEY) || '';
-  } catch {
-    return '';
-  }
-}
-
-export function setAdminToken(token) {
-  try {
-    const value = String(token || '').trim();
-    if (value) sessionStorage.setItem(ADMIN_KEY, value);
-    else sessionStorage.removeItem(ADMIN_KEY);
-  } catch {
-    // 隐私模式下写入失败：本次会话仍可用，只是刷新后要重新输入
-  }
-}
-
-export function clearAdminToken() {
-  try {
-    sessionStorage.removeItem(ADMIN_KEY);
-  } catch {
-    // ignore
-  }
-}
-
-/**
- * 调用管理接口。
- * @returns {Promise<{ok:true, data:object}|{ok:false, status:number, error:string}>}
- */
-export async function admin(token, payload) {
-  const { ok, status, data } = await post(
-    '/admin',
-    { ...(payload || {}), adminToken: String(token || '') },
-    12000,
-  );
-  if (ok && data && data.ok !== false) return { ok: true, data };
-  if (status === 401) return { ok: false, status, error: 'bad_token' };
-  return { ok: false, status, error: (data && data.error) || 'fail' };
 }

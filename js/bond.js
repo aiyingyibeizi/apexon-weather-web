@@ -232,6 +232,8 @@ export async function refreshBond(bondId) {
       peerName: data.peerName || bond.peerName,
       peerCity: data.peerCity || bond.peerCity,
       pendingGuest: data.pendingGuest || null,
+      blockedByMe: !!data.blockedByMe,
+      blockedByPeer: !!data.blockedByPeer,
     };
     // 等待期服务端会回传当前口令与 48 小时到期时间；过期后 code 为空
     if (typeof data.code === 'string') patch.code = data.code;
@@ -257,6 +259,50 @@ export async function revokeBond(bondId) {
     await call('revoke', { bondId, token: bond.token });
   } catch (_) {
     // 网络失败也允许本地断开；服务端会在 30 天后被定时清理
+  }
+  return true;
+}
+
+/* ------------------------------------------------- 拉黑 / 删除对话 */
+
+/** 拉黑：微信式用户级拉黑，对方不能再发消息；与后台的 IP 封禁无关 */
+export async function blockBond(bondId) {
+  const bond = getBonds().find((b) => b.id === bondId);
+  if (!bond) return false;
+  try {
+    await call('block', { bondId, token: bond.token });
+    upsertBond({ id: bondId, blockedByMe: true });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** 解除拉黑 */
+export async function unblockBond(bondId) {
+  const bond = getBonds().find((b) => b.id === bondId);
+  if (!bond) return false;
+  try {
+    await call('unblock', { bondId, token: bond.token });
+    upsertBond({ id: bondId, blockedByMe: false });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** 删除对话：双方都清空消息，连接本身保留 */
+export async function deleteThread(bondId) {
+  const bond = getBonds().find((b) => b.id === bondId);
+  const map = storage.get(MSG_KEY, {}) || {};
+  delete map[bondId];
+  storage.set(MSG_KEY, map);
+  upsertBond({ id: bondId, threadDeletedAt: Date.now() });
+  if (!bond) return true;
+  try {
+    await call('delete_thread', { bondId, token: bond.token });
+  } catch (_) {
+    // 网络失败也允许本地清空；服务端下次拉取时仍会同步
   }
   return true;
 }
