@@ -22,6 +22,7 @@ import {
 import { cityStore, locationStore, settingsStore, clearCache } from './cache.js';
 import {
   getSyncCode,
+  setSyncCode,
   lastSyncedAt,
   pushCloud,
   pullCloud,
@@ -53,7 +54,8 @@ import {
 import { t, initI18n, setLanguage, getLanguage, onLanguageChange, getLanguages } from './i18n.js';
 import { locateByIp } from './geo-fallback.js';
 import { applyDeviceProfile } from './device-profiler.js';
-import { initBlueprint, updateBlueprint, renderBlueprintTool } from './blueprint.js';
+import { initBlueprint, updateBlueprint, renderBlueprintTool, openBondMessages, openRedeemAdmin } from './blueprint.js';
+import { totalUnread, latestUnread, getBonds } from './bond.js';
 import {
   isSupabaseConfigured,
   initSupabase,
@@ -414,7 +416,21 @@ export async function initApp() {
     refresh: () => { if (state.currentCity) void loadWeather(state.currentCity, false, true); },
   });
   setupDiscover();
+  // 主站深链（v2.9.10）：?admin=1 直接打开兑换码管理面板；?redeem=1 只打开兑换页。
+  // 只在网页版带查询串时生效，App 内加载本地 index.html 不受影响。
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('admin') === '1') {
+      openTool('redeem');
+      openRedeemAdmin();
+    } else if (params.get('redeem') === '1') {
+      openTool('redeem');
+    }
+  } catch {
+    // 查询串异常不影响启动
+  }
   setupHeaderActions();
+  setupMessagesEntry();
   setupTopScrollGesture();
   setupKeyboardShortcuts();
   setupAppShortcuts();
@@ -712,6 +728,76 @@ function setupNavigation() {
       navigateTo(target);
     });
   });
+}
+
+/* ---- 消息铃铛与首页未读提示：数据直接读本机消息，事件驱动刷新 ---- */
+const UNREAD_DISMISS_KEY = 'apexon_unread_dismissed';
+
+function setupMessagesEntry() {
+  const bell = $('#btn-messages');
+  const dot = $('#btn-messages-dot');
+  const banner = $('#unread-banner');
+  const meta = $('#unread-banner-meta');
+
+  const openLatest = () => {
+    const latest = totalUnread() > 0 ? latestUnread() : null;
+    if (latest && openBondMessages(latest.bondId)) return;
+    const bonds = getBonds();
+    const first = bonds.find((b) => b.status === 'active') || bonds[0];
+    if (first && openBondMessages(first.id)) return;
+    navigateTo('discover');
+    openTool('bond');
+  };
+
+  const refresh = () => {
+    const count = totalUnread();
+    if (bell) {
+      bell.classList.toggle('is-unread', count > 0);
+      bell.setAttribute(
+        'aria-label',
+        count > 0 ? `${t('msg.bell')} · ${t('msg.unreadCount', count)}` : t('msg.bell'),
+      );
+    }
+    if (dot) dot.hidden = count === 0;
+    if (!banner) return;
+    // 关过的数量不再打扰；再来新消息（数量变大）会重新出现
+    const dismissed = Number(storage.get(UNREAD_DISMISS_KEY, 0)) || 0;
+    if (!count || dismissed >= count) {
+      banner.hidden = true;
+      return;
+    }
+    const latest = latestUnread();
+    if (meta) {
+      const parts = [];
+      if (latest?.name) parts.push(latest.name);
+      parts.push(t('msg.unreadCount', count));
+      meta.textContent = parts.join(' · ');
+    }
+    banner.hidden = false;
+  };
+
+  bell?.addEventListener('click', () => {
+    if (navigator.vibrate) navigator.vibrate(8);
+    openLatest();
+  });
+
+  $('#unread-banner-open')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openLatest();
+  });
+
+  $('#unread-banner-close')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    storage.set(UNREAD_DISMISS_KEY, totalUnread());
+    refresh();
+  });
+
+  window.addEventListener('apexon:unread-changed', refresh);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+  onLanguageChange(() => refresh());
+  refresh();
 }
 
 function setupHeaderActions() {
@@ -3843,7 +3929,10 @@ function setupSyncGroup() {
   const lastEl = $('#sync-last');
   const statusEl = $('#sync-status');
   const fileInput = $('#sync-import-file');
+  const inputEl = $('#sync-code-input');
   if (!codeEl || !lastEl) return;
+
+  if (inputEl) inputEl.placeholder = t('sync.codeInput');
 
   const busyButtons = ['sync-upload', 'sync-download', 'sync-export', 'sync-import']
     .map((id) => $(`#${id}`))
@@ -3867,6 +3956,17 @@ function setupSyncGroup() {
   codeEl.textContent = getSyncCode();
   renderLast();
 
+  $('#sync-code-use')?.addEventListener('click', () => {
+    // 换成另一台设备的同步码：只改本机的码，是否立即拉取由用户自己点「从云端恢复」
+    if (!setSyncCode(inputEl?.value || '')) {
+      showToast(t('sync.codeInvalid'));
+      return;
+    }
+    codeEl.textContent = getSyncCode();
+    if (inputEl) inputEl.value = '';
+    showToast(t('sync.codeSet'));
+  });
+
   $('#sync-copy')?.addEventListener('click', async () => {
     const code = getSyncCode();
     try {
@@ -3881,9 +3981,11 @@ function setupSyncGroup() {
     setBusy(true);
     setStatus(t('sync.uploading'));
     try {
-      await pushCloud();
+      const result = await pushCloud();
+      codeEl.textContent = result.code;
       renderLast();
-      showToast(t('sync.uploaded'));
+      // 云端发现这个新码已被占用时会自动换一个，提醒用户重新抄一份
+      showToast(result.rotated ? t('sync.codeTaken') : t('sync.uploaded'));
     } catch (_) {
       showToast(t('sync.failed'));
     } finally {
@@ -3947,6 +4049,7 @@ function setupSyncGroup() {
  * 不再需要手写 HTML，也不会因为条目增加而撑高设置页。
  */
 const CHANGELOG_RELEASES = [
+  { version: '2.9.10', date: '2026-12-03', key: 'changelog.v2910', kind: 'fix' },
   { version: '2.9.9', date: '2026-11-21', key: 'changelog.v299', kind: 'improve' },
   { version: '2.9.8', date: '2026-11-20', key: 'changelog.v298', kind: 'improve' },
   { version: '2.9.7', date: '2026-11-20', key: 'changelog.v297', kind: 'improve' },

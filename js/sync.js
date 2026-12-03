@@ -13,8 +13,11 @@ import { CONFIG } from './config.js';
 import { storage } from './common.js';
 
 const CODE_KEY = 'apexon_sync_code';
+const FRESH_KEY = 'apexon_sync_fresh';
 const AT_KEY = 'apexon_sync_at';
 const SCHEMA = 1;
+// 同步码 16 位，邀请码 12 位：两者位数刻意不同，避免互相混淆。
+const SYNC_CODE_LEN = 16;
 
 /** 参与同步的本地键（白名单，避免把缓存 / 凭证一起传上去） */
 const SYNC_KEYS = [
@@ -46,17 +49,21 @@ function randomCode(len = 8) {
 
 export function getSyncCode() {
   let code = String(storage.get(CODE_KEY, '') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (code.length < 6) {
-    code = randomCode();
+  if (code.length < 8) {
+    code = randomCode(SYNC_CODE_LEN);
     storage.set(CODE_KEY, code);
+    // 标记「这是本机刚生成的码」：首次上传时要求云端确认没被占用
+    storage.set(FRESH_KEY, 1);
   }
   return code;
 }
 
+/** 手动换成另一台设备的同步码；太短的码不做交换，避免误触清空 */
 export function setSyncCode(input) {
-  const code = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
-  if (code.length < 4) return false;
+  const code = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 32);
+  if (code.length < 8) return false;
   storage.set(CODE_KEY, code);
+  storage.set(FRESH_KEY, 0);
   return true;
 }
 
@@ -181,7 +188,11 @@ async function request(url, options, timeout = 12000) {
   try {
     const res = await fetch(url, { ...options, signal: ctrl.signal });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data?.error || `sync http ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(data?.error || `sync http ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
     return data;
   } finally {
     clearTimeout(timer);
@@ -189,15 +200,31 @@ async function request(url, options, timeout = 12000) {
 }
 
 export async function pushCloud() {
-  const code = getSyncCode();
-  const payload = collectSnapshot();
-  const data = await request(apiBase(), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code, payload }),
-  });
-  storage.set(AT_KEY, Date.now());
-  return { code, size: data?.size || 0, updatedAt: data?.updatedAt || Date.now() };
+  // 新生成的码第一次上传：云端若说「这个码已经有人用过」，就换一个再传。
+  // 换到第二次仍然撞码的概率约为 32^-16，实际上不会发生。
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const code = getSyncCode();
+    const ensureNew = Number(storage.get(FRESH_KEY, 0)) === 1;
+    const payload = collectSnapshot();
+    try {
+      const data = await request(apiBase(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, payload, ensureNew }),
+      });
+      storage.set(FRESH_KEY, 0);
+      storage.set(AT_KEY, Date.now());
+      return { code, size: data?.size || 0, updatedAt: data?.updatedAt || Date.now(), rotated: attempt > 0 };
+    } catch (err) {
+      if (ensureNew && err?.status === 409) {
+        storage.set(CODE_KEY, randomCode(SYNC_CODE_LEN));
+        storage.set(FRESH_KEY, 1);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error('code_taken');
 }
 
 export async function pullCloud() {

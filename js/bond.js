@@ -15,6 +15,7 @@
 import { CONFIG } from './config.js';
 import { storage } from './common.js';
 import { getLanguage } from './i18n.js';
+import { isUnlimited } from './redeem.js';
 
 const BOND_KEY = 'apexon_bonds';
 const MSG_KEY = 'apexon_bond_msgs';
@@ -43,6 +44,7 @@ function headers() {
  */
 const ERROR_TEXT = {
   not_found: () => P('没找到这串口令，检查一下，或者请 TA 重新生成一串', 'No such code — check it, or ask them to make a new one'),
+  code_expired: () => P('这串口令超过 48 小时，已经失效了，请 TA 重新生成一串', 'That code is older than 48 hours and has expired — ask them for a new one'),
   already_bound: () => P('这串口令已经有人用过了', 'Someone has already used this code'),
   revoked: () => P('这次连接已经结束了，可以重新来一次', 'This connection ended — you can start again'),
   unauthorized: () => P('这边的凭证过期了，重新发一次就好', 'The credential expired — just start again'),
@@ -142,17 +144,23 @@ export function remainingToday() {
 /* ------------------------------------------------------- 配对流程 */
 
 /**
- * 发起方：生成 6 位邀请码（服务端生成，避免本地重复）。
- * 返回 {id, code, token}，token 只存在本机。
+ * 发起方：生成 12 位邀请码（服务端生成并查重，48 小时内有效）。
+ * 返回 {id, code, token, expiresAt}，token 只存在本机。
  */
 export async function createInvite(name, city) {
-  const data = await call('create', { name: String(name || '').slice(0, 8), city });
+  // 兑换过「牵手不过期」的码：服务端按 3 年 TTL 存，不再 30 天自动断开
+  const data = await call('create', {
+    name: String(name || '').slice(0, 8),
+    city,
+    unlimited: isUnlimited(),
+  });
   if (!data?.bondId || !data?.code) throw new Error('create failed');
   upsertBond({
     id: data.bondId,
     role: 'host',
     token: data.token,
     code: data.code,
+    expiresAt: Number(data.expiresAt) || 0,
     peerLabel: String(name || '').slice(0, 8),
     peerName: '',
     peerCity: null,
@@ -166,7 +174,7 @@ export async function createInvite(name, city) {
  * 接受方：输入邀请码，提交自己的名字和城市，进入「等对方确认」。
  */
 export async function joinInvite(code, name, city) {
-  const clean = String(code || '').replace(/\s/g, '').toUpperCase().slice(0, 8);
+  const clean = String(code || '').replace(/\s/g, '').toUpperCase().slice(0, 16);
   const data = await call('join', { code: clean, name: String(name || '').slice(0, 8), city });
   if (!data?.bondId) throw new Error('join failed');
   upsertBond({
@@ -198,6 +206,16 @@ export async function approveInvite(bondId, accept) {
   return data;
 }
 
+/** 发起方：口令过期或想换一串时重新生成（仍受 48 小时限制） */
+export async function renewInvite(bondId) {
+  const bond = getBonds().find((b) => b.id === bondId);
+  if (!bond) throw new Error('bond missing');
+  const data = await call('renew', { bondId, token: bond.token });
+  if (!data?.code) throw new Error('renew failed');
+  upsertBond({ id: bondId, code: data.code, expiresAt: Number(data.expiresAt) || 0 });
+  return data;
+}
+
 /** 轮询一个配对的状态（接受方用，直到对方确认） */
 export async function refreshBond(bondId) {
   const bond = getBonds().find((b) => b.id === bondId);
@@ -215,6 +233,9 @@ export async function refreshBond(bondId) {
       peerCity: data.peerCity || bond.peerCity,
       pendingGuest: data.pendingGuest || null,
     };
+    // 等待期服务端会回传当前口令与 48 小时到期时间；过期后 code 为空
+    if (typeof data.code === 'string') patch.code = data.code;
+    if (typeof data.expiresAt === 'number') patch.expiresAt = data.expiresAt;
     // 接受方被确认后，服务端会把正式 token 下发一次
     if (data.token) patch.token = data.token;
     upsertBond({ id: bondId, ...patch });
@@ -300,6 +321,32 @@ export function totalUnread() {
   return getBonds().reduce((n, b) => n + unreadCount(b.id), 0);
 }
 
+/** 未读数变化时通知界面（铃铛、首页提示条）刷新 */
+function emitUnreadChanged() {
+  try {
+    window.dispatchEvent(new CustomEvent('apexon:unread-changed'));
+  } catch (_) { /* 非浏览器环境忽略 */ }
+}
+
+/** 首页提示条与铃铛用：最新一条未读，连同它属于哪段牵手 */
+export function latestUnread() {
+  let best = null;
+  getBonds().forEach((bond) => {
+    const list = getMessages(bond.id).filter((m) => m.from !== 'me' && !m.read);
+    if (!list.length) return;
+    const last = list[list.length - 1];
+    if (best && Number(last.at) <= best.at) return;
+    best = {
+      bondId: bond.id,
+      count: list.length,
+      at: Number(last.at) || 0,
+      body: String(last.body || ''),
+      name: bond.peerLabel || bond.peerName || '',
+    };
+  });
+  return best;
+}
+
 /* ------------------------------------------------------ 免打扰（X19） */
 
 /** 22:00–08:00 不震动；只影响触觉，不拦消息 */
@@ -338,6 +385,7 @@ export async function pullMessages({ force = false } = {}) {
   if (added && !inQuietHours()) {
     try { navigator.vibrate?.([10, 40, 10]); } catch (_) { /* 忽略 */ }
   }
+  if (added) emitUnreadChanged();
   return added;
 }
 
@@ -349,6 +397,7 @@ export async function markRead(bondId) {
   if (bond?.status === 'active') {
     try { await call('read', { bondId, token: bond.token }); } catch (_) { /* 静默 */ }
   }
+  emitUnreadChanged();
 }
 
 /** 首页牵挂卡片用：某人对应的未读消息（取最新一条） */

@@ -3997,6 +3997,154 @@ html[data-scene="night"]   { --scene-accent: #f2b07a; --scene-accent-soft: rgba(
   box-shadow: var(--shadow-card), var(--ring-focus);
 }
 
+/* ---- 消息铃铛（有未读时金色 + 持续轻摇） ---- */
+.icon-btn--bell {
+  position: relative;
+}
+
+.icon-btn--bell svg {
+  transform-origin: 50% 3px;
+}
+
+.icon-btn--bell.is-unread {
+  color: #eccb8a;
+}
+
+.icon-btn--bell.is-unread svg {
+  animation: bell-swing 2.8s cubic-bezier(0.36, 0, 0.2, 1) infinite;
+}
+
+.header--scrolled .icon-btn--bell.is-unread {
+  color: #b3822c;
+}
+
+.icon-btn__dot {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: #eccb8a;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bg-header) 92%, transparent);
+}
+
+.header--scrolled .icon-btn__dot {
+  background: #c9963a;
+}
+
+.icon-btn__dot[hidden] { display: none; }
+
+@keyframes bell-swing {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  76% { transform: rotate(7deg); }
+  82% { transform: rotate(-6deg); }
+  88% { transform: rotate(4deg); }
+  94% { transform: rotate(-2deg); }
+}
+
+/* ---- 未读提示卡（主页顶部，iOS 通知质感，可关闭） ---- */
+.unread-banner {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: 1.125rem;
+  background: var(--bg-card-solid);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  animation: pageEnter var(--duration-normal) var(--ease-out-expo) both;
+}
+
+.unread-banner[hidden] { display: none; }
+
+.unread-banner__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0 var(--space-3) var(--space-4);
+  text-align: left;
+  transition: opacity var(--duration-fast) var(--ease-out-expo);
+}
+
+.unread-banner__main:active { opacity: 0.62; }
+
+.unread-banner__icon {
+  flex: 0 0 auto;
+  width: 2.125rem;
+  height: 2.125rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.6875rem;
+  background: color-mix(in srgb, #d9a441 14%, transparent);
+  color: color-mix(in srgb, #c9963a 80%, var(--text-primary));
+}
+
+.unread-banner__icon svg {
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+
+.unread-banner__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.unread-banner__title {
+  font-size: 0.9375rem;
+  font-weight: var(--font-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.unread-banner__meta {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unread-banner__close {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0 var(--space-3) 0 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-1);
+  color: var(--text-tertiary);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.unread-banner__close svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+@media (hover: hover) {
+  .unread-banner__main:hover { opacity: 0.9; }
+  .unread-banner__close:hover {
+    background: var(--surface-2);
+    color: var(--text-secondary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn--bell.is-unread svg { animation: none; }
+}
+
+html[data-motion="reduced"] .icon-btn--bell.is-unread svg { animation: none; }
+
 /* ---- 发现页 ---- */
 .discover__head {
   padding: var(--space-1) var(--space-1) 0;
@@ -5044,6 +5192,7 @@ html[data-scene="night"]   { --scene-accent: #f2b07a; --scene-accent-soft: rgba(
 @media (min-width: 1024px) {
   #page-home.page--active {
     grid-template-areas:
+      "unread  unread"
       "alert   alert"
       "current current"
       "hourly  daily"
@@ -5056,11 +5205,16 @@ html[data-scene="night"]   { --scene-accent: #f2b07a; --scene-accent-soft: rgba(
   #alert-bar {
     grid-area: alert;
   }
+
+  #unread-banner {
+    grid-area: unread;
+  }
 }
 
 @media (min-width: 1440px) {
   #page-home.page--active {
     grid-template-areas:
+      "unread  unread  unread"
       "alert   alert   alert"
       "current current current"
       "hourly  daily   sun"
@@ -5346,6 +5500,34 @@ html[data-scene="night"]   { --scene-accent: #f2b07a; --scene-accent-soft: rgba(
   color: var(--text-primary);
   user-select: all;
   -webkit-user-select: all;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* 同步码输入：16 位码在窄屏会换行，等宽字体 + 大写字距方便核对 */
+.sheet__code-input {
+  width: 100%;
+  margin-bottom: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--border-color);
+  color: var(--text-primary);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--text-base);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sheet__code-input::placeholder {
+  color: var(--text-tertiary);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.sheet__code-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--border-glow);
 }
 
 /* 「应用」区块的退出按钮：危险色 + 极细描边，与上方常规按钮拉开层次；

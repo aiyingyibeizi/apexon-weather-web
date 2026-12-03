@@ -5935,6 +5935,60 @@ const V297_CHANGELOG = {
   ],
 };
 
+/** v2.9.10 —— 兑换码 / 管理入口 / 小组件加载修复 */
+const V2910_CHANGELOG = {
+  'zh-CN': [
+    '新增「兑换码」：输入一串码，你和 TA 的牵手不再 30 天后自动断开。',
+    '新增管理入口：生成兑换码、查看使用情况、封禁异常 IP，合并在主站里。',
+    '修复部分桌面上小组件显示「加载小部件时出错」的问题。',
+  ],
+  'zh-TW': [
+    '新增「兌換碼」：輸入一串碼，你和 TA 的牽手不再 30 天後自動斷開。',
+    '新增管理入口：產生兌換碼、查看使用情況、封禁異常 IP，合併在主站裡。',
+    '修復部分桌面上小工具顯示「載入小工具時出錯」的問題。',
+  ],
+  'en': [
+    'New redeem code: enter one code and your bond no longer expires after 30 days.',
+    'New admin panel: generate codes, check usage and ban abusive IPs — right on the main site.',
+    'Fixed home-screen widgets showing “Problem loading widget” on some launchers.',
+  ],
+  'ja': [
+    '「引き換えコード」を追加：1 つのコードで、つながりが 30 日後に切れなくなります。',
+    '管理画面を追加：コードの発行・使用状況・不正 IP のブロックをメインサイトで。',
+    '一部のホーム画面でウィジェットが「ウィジェットの読み込みエラー」になる問題を修正。',
+  ],
+  'ko': [
+    '「교환 코드」 추가: 코드 하나로 연결이 30일 후 자동 해제되지 않습니다.',
+    '관리 화면 추가: 코드 생성, 사용 현황, 비정상 IP 차단을 메인 사이트에서.',
+    '일부 홈 화면에서 위젯이 “위젯 로드 오류”로 표시되던 문제를 수정했습니다.',
+  ],
+  'fr': [
+    "Nouveau code d'échange : un seul code et votre lien n'expire plus après 30 jours.",
+    "Nouveau panneau d'administration : générer des codes, suivre l'usage, bloquer les IP abusives — sur le site principal.",
+    "Correction des widgets d'écran d'accueil affichant « Erreur de chargement du widget » sur certains lanceurs.",
+  ],
+  'de': [
+    'Neu: Einlösecode — ein Code, und eure Verbindung läuft nicht mehr nach 30 Tagen ab.',
+    'Neu: Admin-Bereich — Codes erzeugen, Nutzung prüfen, auffällige IPs sperren, direkt auf der Hauptseite.',
+    'Behoben: Auf manchen Launchern zeigten Widgets „Fehler beim Laden des Widgets“.',
+  ],
+  'es': [
+    'Nuevo código de canje: con un código, vuestro vínculo ya no caduca a los 30 días.',
+    'Nuevo panel de administración: generar códigos, ver el uso y bloquear IP abusivas en el sitio principal.',
+    'Corregido el error «Error al cargar el widget» en algunos lanzadores.',
+  ],
+  'pt': [
+    'Novo código de resgate: com um código, a vossa ligação deixa de expirar aos 30 dias.',
+    'Novo painel de administração: gerar códigos, ver o uso e bloquear IPs abusivos no site principal.',
+    'Corrigido o erro «Erro ao carregar o widget» em alguns lançadores.',
+  ],
+  'ru': [
+    'Новый код активации: один код — и ваша связь больше не истекает через 30 дней.',
+    'Новая админ-панель: генерация кодов, статистика и блокировка подозрительных IP прямо на основном сайте.',
+    'Исправлена ошибка «Ошибка загрузки виджета» на некоторых лаунчерах.',
+  ],
+};
+
 /** v2.9.9 —— 牵手称呼改为自己的备注 */
 const V299_CHANGELOG = {
   'zh-CN': [
@@ -6110,6 +6164,80 @@ const CHANGELOG_UI_STRINGS = {
   ru: { 'settings.changelogFix': 'Исправления', 'settings.changelogFeature': 'Новые функции', 'settings.changelogImprove': 'Улучшения' },
 };
 
+/** 同步码输入口相关文案（v2.9.9 新增） */
+const SYNC_EXTRA = {
+  'zh-CN': {
+    'sync.codeInput': '粘贴另一台设备的同步码',
+    'sync.useCode': '使用这个同步码',
+    'sync.codeSet': '已换成这个同步码，点「从云端恢复」就能拉取',
+    'sync.codeInvalid': '同步码太短了，至少 8 位',
+    'sync.codeTaken': '这个码刚好被占用，已自动换了一个，请重新复制',
+  },
+  'zh-TW': {
+    'sync.codeInput': '貼上另一台裝置的同步碼',
+    'sync.useCode': '使用這個同步碼',
+    'sync.codeSet': '已換成這個同步碼，點「從雲端還原」就能取得',
+    'sync.codeInvalid': '同步碼太短了，至少 10 位',
+    'sync.codeTaken': '這個碼剛好被佔用，已自動換一個，請重新複製',
+  },
+  en: {
+    'sync.codeInput': 'Paste the sync code from another device',
+    'sync.useCode': 'Use this sync code',
+    'sync.codeSet': 'Switched to this sync code — tap “Restore from cloud” to pull it',
+    'sync.codeInvalid': 'That sync code is too short — at least 8 characters',
+    'sync.codeTaken': 'That code was just taken, so a new one was made — copy it again',
+  },
+  ja: {
+    'sync.codeInput': '他の端末の同期コードを貼り付け',
+    'sync.useCode': 'この同期コードを使う',
+    'sync.codeSet': 'この同期コードに切り替えました。「クラウドから復元」で取得できます',
+    'sync.codeInvalid': '同期コードが短すぎます。8 文字以上にしてください',
+    'sync.codeTaken': 'このコードは使用中だったため新しいものに切り替えました。もう一度コピーしてください',
+  },
+  ko: {
+    'sync.codeInput': '다른 기기의 동기화 코드를 붙여넣기',
+    'sync.useCode': '이 동기화 코드 사용',
+    'sync.codeSet': '이 동기화 코드로 바꿨습니다. 「클라우드에서 복원」을 누르면 가져옵니다',
+    'sync.codeInvalid': '동기화 코드가 너무 짧습니다. 8자 이상이어야 합니다',
+    'sync.codeTaken': '방금 이 코드가 사용되어 새 코드로 바꿨습니다. 다시 복사해 주세요',
+  },
+  fr: {
+    'sync.codeInput': "Collez le code de synchronisation d'un autre appareil",
+    'sync.useCode': 'Utiliser ce code',
+    'sync.codeSet': 'Code changé — touchez « Restaurer depuis le cloud » pour le récupérer',
+    'sync.codeInvalid': 'Ce code est trop court — au moins 8 caractères',
+    'sync.codeTaken': "Ce code venait d'être pris ; un nouveau a été créé, copiez-le à nouveau",
+  },
+  de: {
+    'sync.codeInput': 'Synchronisierungscode eines anderen Geräts einfügen',
+    'sync.useCode': 'Diesen Code verwenden',
+    'sync.codeSet': 'Code übernommen — tippe auf „Aus der Cloud wiederherstellen“, um ihn zu laden',
+    'sync.codeInvalid': 'Der Code ist zu kurz — mindestens 8 Zeichen',
+    'sync.codeTaken': 'Der Code war gerade vergeben; ein neuer wurde erzeugt — bitte erneut kopieren',
+  },
+  es: {
+    'sync.codeInput': 'Pega el código de sincronización de otro dispositivo',
+    'sync.useCode': 'Usar este código',
+    'sync.codeSet': 'Código cambiado: pulsa «Restaurar desde la nube» para traerlo',
+    'sync.codeInvalid': 'Ese código es demasiado corto: al menos 8 caracteres',
+    'sync.codeTaken': 'Ese código acababa de ocuparse; se creó otro, cópialo de nuevo',
+  },
+  pt: {
+    'sync.codeInput': 'Cole o código de sincronização de outro aparelho',
+    'sync.useCode': 'Usar este código',
+    'sync.codeSet': 'Código alterado — toque em «Restaurar da nuvem» para buscar',
+    'sync.codeInvalid': 'Esse código é curto demais — pelo menos 8 caracteres',
+    'sync.codeTaken': 'Esse código acabou de ser ocupado; um novo foi criado, copie de novo',
+  },
+  ru: {
+    'sync.codeInput': 'Вставьте код синхронизации с другого устройства',
+    'sync.useCode': 'Использовать этот код',
+    'sync.codeSet': 'Код заменён — нажмите «Восстановить из облака», чтобы получить данные',
+    'sync.codeInvalid': 'Код слишком короткий — не меньше 8 символов',
+    'sync.codeTaken': 'Этот код только что заняли; создан новый — скопируйте его снова',
+  },
+};
+
 ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'fr', 'de', 'es', 'pt', 'ru'].forEach((lang) => {
   TRANSLATIONS[lang]['changelog.v277'] = V277_CHANGELOG[lang] || V277_CHANGELOG.en;
   TRANSLATIONS[lang]['changelog.v280'] = V280_CHANGELOG[lang] || V280_CHANGELOG.en;
@@ -6125,6 +6253,8 @@ const CHANGELOG_UI_STRINGS = {
   TRANSLATIONS[lang]['changelog.v297'] = V297_CHANGELOG[lang] || V297_CHANGELOG.en;
   TRANSLATIONS[lang]['changelog.v298'] = V298_CHANGELOG[lang] || V298_CHANGELOG.en;
   TRANSLATIONS[lang]['changelog.v299'] = V299_CHANGELOG[lang] || V299_CHANGELOG.en;
+  TRANSLATIONS[lang]['changelog.v2910'] = V2910_CHANGELOG[lang] || V2910_CHANGELOG.en;
+  Object.assign(TRANSLATIONS[lang], SYNC_EXTRA[lang] || SYNC_EXTRA.en);
   Object.assign(TRANSLATIONS[lang], CHANGELOG_UI_STRINGS[lang] || CHANGELOG_UI_STRINGS.en);
 });
 
@@ -7765,8 +7895,73 @@ const SYNC_STRINGS = {
   },
 };
 
+/* 首页消息铃铛与未读提示条 */
+const MSG_STRINGS = {
+  'zh-CN': {
+    'msg.bell': '消息',
+    'msg.unreadTitle': '您有消息未读',
+    'msg.unreadView': '查看',
+    'msg.unreadCount': '$1 条未读',
+  },
+  'zh-TW': {
+    'msg.bell': '訊息',
+    'msg.unreadTitle': '您有訊息未讀',
+    'msg.unreadView': '查看',
+    'msg.unreadCount': '$1 則未讀',
+  },
+  en: {
+    'msg.bell': 'Messages',
+    'msg.unreadTitle': 'You have unread messages',
+    'msg.unreadView': 'View',
+    'msg.unreadCount': '$1 unread',
+  },
+  ja: {
+    'msg.bell': 'メッセージ',
+    'msg.unreadTitle': '未読のメッセージがあります',
+    'msg.unreadView': '見る',
+    'msg.unreadCount': '未読 $1 件',
+  },
+  ko: {
+    'msg.bell': '메시지',
+    'msg.unreadTitle': '읽지 않은 메시지가 있습니다',
+    'msg.unreadView': '보기',
+    'msg.unreadCount': '읽지 않음 $1개',
+  },
+  fr: {
+    'msg.bell': 'Messages',
+    'msg.unreadTitle': 'Vous avez des messages non lus',
+    'msg.unreadView': 'Voir',
+    'msg.unreadCount': '$1 non lu(s)',
+  },
+  de: {
+    'msg.bell': 'Nachrichten',
+    'msg.unreadTitle': 'Sie haben ungelesene Nachrichten',
+    'msg.unreadView': 'Ansehen',
+    'msg.unreadCount': '$1 ungelesen',
+  },
+  es: {
+    'msg.bell': 'Mensajes',
+    'msg.unreadTitle': 'Tienes mensajes sin leer',
+    'msg.unreadView': 'Ver',
+    'msg.unreadCount': '$1 sin leer',
+  },
+  pt: {
+    'msg.bell': 'Mensagens',
+    'msg.unreadTitle': 'Você tem mensagens não lidas',
+    'msg.unreadView': 'Ver',
+    'msg.unreadCount': '$1 não lida(s)',
+  },
+  ru: {
+    'msg.bell': 'Сообщения',
+    'msg.unreadTitle': 'У вас есть непрочитанные сообщения',
+    'msg.unreadView': 'Открыть',
+    'msg.unreadCount': 'Непрочитанных: $1',
+  },
+};
+
 Object.keys(TRANSLATIONS).forEach((lang) => {
   Object.assign(TRANSLATIONS[lang], SYNC_STRINGS[lang] || SYNC_STRINGS.en);
+  Object.assign(TRANSLATIONS[lang], MSG_STRINGS[lang] || MSG_STRINGS.en);
 });
 
 /**

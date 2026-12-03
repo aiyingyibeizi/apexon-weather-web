@@ -22,6 +22,7 @@ import * as BOND from './bond.js';
 import { initBondNotify, syncBondWatch, requestBondNotificationPermission } from './bond-notify.js';
 import * as ALBUM from './album.js';
 import { getRealtimeWeather } from './api.js';
+import * as REDEEM from './redeem.js';
 
 /* ---------------------------------------------------------- 三语表 */
 
@@ -83,6 +84,47 @@ const BT = {
   'tool.climateDesc': ['这一段时间的雨、晴与温差', '這段時間的雨、晴與溫差', 'Rain, sun and swings so far'],
   'tool.sky': ['天空窗口', '天空窗口', 'Sky window'],
   'tool.skyDesc': ['只留下温度与一天光', '只留下溫度與一天光', 'Just temperature and light'],
+  'tool.redeem': ['兑换码', '兌換碼', 'Redeem code'],
+  'tool.redeemDesc': ['一串码，让牵手不过期', '一串碼，讓牽手不過期', 'A code that keeps a bond alive'],
+  'redeem.intro': ['兑换成功后，你和 TA 的牵手不会再在 30 天后自动断开。', '兌換成功後，你和 TA 的牽手不會再在 30 天後自動斷開。', 'Once redeemed, your bond no longer expires after 30 days.'],
+  'redeem.statusOn': ['已兑换 · 牵手长期有效', '已兌換 · 牽手長期有效', 'Redeemed — your bond stays'],
+  'redeem.statusOff': ['还没有兑换', '還沒有兌換', 'Not redeemed yet'],
+  'redeem.input': ['兑换码', '兌換碼', 'Code'],
+  'redeem.placeholder': ['粘贴或输入兑换码', '貼上或輸入兌換碼', 'Paste or type your code'],
+  'redeem.submit': ['兑换', '兌換', 'Redeem'],
+  'redeem.ok': ['兑换成功，牵手长期有效', '兌換成功，牽手長期有效', 'Redeemed — your bond stays'],
+  'redeem.clear': ['撤下兑换', '撤下兌換', 'Remove'],
+  'redeem.clearHint': ['只清掉这台设备上的标记；兑换码本身已经用掉了。', '只清掉這台裝置上的標記；兌換碼本身已經用掉了。', 'Clears this device only — the code itself is already used.'],
+  'redeem.singleUse': ['一个码只能用一次，兑换后只在本设备生效。', '一個碼只能用一次，兌換後只在本裝置生效。', 'One code, one use — it applies to this device only.'],
+  'redeem.err.empty': ['先输入兑换码', '先輸入兌換碼', 'Enter a code first'],
+  'redeem.err.notFound': ['这串码不存在，检查一下有没有漏字符', '這串碼不存在，檢查一下有沒有漏字元', 'No such code — check for missing characters'],
+  'redeem.err.expired': ['这串码已经过期了', '這串碼已經過期了', 'This code has expired'],
+  'redeem.err.used': ['这串码已经被用过了', '這串碼已經被用過了', 'This code was already used'],
+  'redeem.err.net': ['网络没接上，过会儿再试', '網路沒接上，過會兒再試', 'Network dropped — try again'],
+  'redeem.err.server': ['服务器没回应，过会儿再试', '伺服器沒回應，過會兒再試', 'Server did not answer — try again'],
+  'redeem.adminEntry': ['管理入口', '管理入口', 'Admin'],
+  'redeem.adminTitle': ['兑换码管理', '兌換碼管理', 'Code admin'],
+  'redeem.adminToken': ['管理密钥', '管理金鑰', 'Admin token'],
+  'redeem.adminLogin': ['进入', '進入', 'Enter'],
+  'redeem.adminBad': ['密钥不对', '金鑰不對', 'Wrong token'],
+  'redeem.logout': ['退出管理', '退出管理', 'Sign out'],
+  'redeem.overview': ['总览', '總覽', 'Overview'],
+  'redeem.gen': ['生成兑换码', '產生兌換碼', 'Generate codes'],
+  'redeem.count': ['数量', '數量', 'Count'],
+  'redeem.ttl': ['有效期（天）', '有效期（天）', 'Valid days'],
+  'redeem.generated': ['已生成，点一下复制', '已產生，點一下複製', 'Generated — tap to copy'],
+  'redeem.codes': ['兑换码列表', '兌換碼列表', 'Codes'],
+  'redeem.revoke': ['作废', '作廢', 'Revoke'],
+  'redeem.unban': ['解封', '解封', 'Unban'],
+  'redeem.ban': ['封禁', '封禁', 'Ban'],
+  'redeem.ip': ['IP', 'IP', 'IP'],
+  'redeem.reason': ['原因', '原因', 'Reason'],
+  'redeem.hours': ['时长（小时，0 = 永久）', '時長（小時，0 = 永久）', 'Hours (0 = forever)'],
+  'redeem.banned': ['封禁列表', '封禁列表', 'Banned'],
+  'redeem.ips': ['活跃 IP', '活躍 IP', 'Active IPs'],
+  'redeem.empty': ['暂无数据', '暫無資料', 'Nothing yet'],
+  'redeem.loading': ['读取中…', '讀取中…', 'Loading…'],
+  'redeem.fail': ['操作没成功，过会儿再试', '操作沒成功，過會兒再試', 'That did not work — try again'],
   'letter.placeholder': ['写一句给以后的话…', '寫一句給以後的話…', 'One line for later…'],
   'letter.seal': ['封存', '封存', 'Seal'],
   'letter.month': ['一个月后', '一個月後', 'In a month'],
@@ -101,12 +143,17 @@ const BT = {
   'climate.gddHint': ['按 5°C 基准从 2 月 1 日累计，只是物候估算', '按 5°C 基準從 2 月 1 日累計，只是物候估算', 'Accumulated from 5°C since Feb 1 — a rough phenology estimate'],
   'climate.days': ['天记录', '天記錄', 'day records'],
   'climate.heirloom': ['把这份记录交给以后', '把這份記錄交給以後', 'Keep this for later'],
-  'bond.intro': ['不用加好友，也不用留手机号。你给 TA 一串六位口令，TA 用这串找过来，你点头，就通了。', '不用加好友，也不用留手機號。你給 TA 一串六位口令，TA 用這串找過來，你點頭，就通了。', 'No friend requests, no phone numbers. You give them six characters, they come in with it, you say yes — that’s it.'],
+  'bond.intro': ['不用加好友，也不用留手机号。你给 TA 一串十二位口令，TA 用这串找过来，你点头，就通了。', '不用加好友，也不用留手機號。你給 TA 一串十二位口令，TA 用這串找過來，你點頭，就通了。', 'No friend requests, no phone numbers. You give them a twelve-character code, they come in with it, you say yes — that’s it.'],
   'bond.create': ['生成一串口令', '產生一串口令', 'Make a code'],
   'bond.join': ['用 TA 的口令', '用 TA 的口令', 'Use their code'],
-  'bond.codeLabel': ['TA 给你的六位口令', 'TA 給你的六位口令', 'The six characters they gave you'],
+  'bond.codeLabel': ['TA 给你的十二位口令', 'TA 給你的十二位口令', 'The twelve characters they gave you'],
   'bond.codeReady': ['口令在这儿', '口令在這兒', 'Here’s your code'],
-  'bond.codeHint': ['把这六位念给 TA，或者直接发给 TA。24 小时内有效。', '把這六位唸給 TA，或直接傳給 TA。24 小時內有效。', 'Read these six to them or send them over. Good for 24 hours.'],
+  'bond.codeHint': ['把这十二位念给 TA，或者直接发给 TA。48 小时内有效，过期会自动作废。', '把這十二位唸給 TA，或直接傳給 TA。48 小時內有效，過期會自動作廢。', 'Read these twelve to them or send them over. Good for 48 hours, then it expires by itself.'],
+  'bond.expires': ['还剩', '還剩', 'Left'],
+  'bond.hours': ['小时', '小時', 'h'],
+  'bond.expired': ['口令过期了，重新生成一个', '口令過期了，重新產生一個', 'That code expired — make a new one'],
+  'bond.renew': ['重新生成口令', '重新產生口令', 'Make a new code'],
+  'bond.renewed': ['新口令好了', '新口令好了', 'New code ready'],
   'bond.name': ['你管 TA 叫', '你管 TA 叫', 'You call them'],
   'bond.nameHint': ['只是你自己的备注，只有你这边看得到。', '只是你自己的備註，只有你這邊看得到。', 'Your own note — only you can see it.'],
   'bond.nameCustom': ['或者自己写一个称呼', '或者自己寫一個稱呼', 'Or type your own'],
@@ -116,7 +163,8 @@ const BT = {
   'bond.rel.daughter': ['女儿', '女兒', 'Daughter'],
   'bond.rel.friend': ['朋友', '朋友', 'Friend'],
   'bond.rel.partner': ['伴侣', '伴侶', 'Partner'],
-  'bond.you': ['你', '你', 'You'],
+  'bond.today': ['今天', '今天', 'Today'],
+  'bond.send': ['发送', '傳送', 'Send'],
   'bond.peer': ['对方', '對方', 'Them'],
   'bond.copy': ['复制', '複製', 'Copy'],
   'bond.copied': ['已复制', '已複製', 'Copied'],
@@ -152,7 +200,7 @@ const BT = {
   'bond.codeFail': ['这串口令不对，或者已经过期了', '這串口令不對，或者已經過期了', 'That code is wrong or expired'],
   'bond.joined': ['已经告诉 TA 了，等 TA 点个头', '已經告訴 TA 了，等 TA 點個頭', 'They’ve been told — waiting for their yes'],
   'bond.created': ['口令好了，交给 TA 吧', '口令好了，交給 TA 吧', 'Ready — hand it to them'],
-  'bond.copyFail': ['没复制上，长按这六位手动复制', '沒複製上，長按這六位手動複製', 'Copy failed — long-press the six to copy'],
+  'bond.copyFail': ['没复制上，长按这串手动复制', '沒複製上，長按這串手動複製', 'Copy failed — long-press the code to copy'],
   'bond.needCity': ['等定位好、天气出来再试', '等定位好、天氣出來再試', 'Wait until your city and weather load'],
   'bond.needName': ['先写一个你对 TA 的称呼', '先寫一個你對 TA 的稱呼', 'Add what you call them'],
   'bond.revoked': ['TA 结束了这次连接', 'TA 結束了這次連接', 'They ended this connection'],
@@ -1628,7 +1676,8 @@ function openBondJoin() {
     html: `
       <div class="bp-field">
         <label class="bp-field__label" for="bp-join-code">${esc(bt('bond.codeLabel'))}</label>
-        <input id="bp-join-code" class="bp-input bp-input--code" maxlength="6" autocomplete="off" spellcheck="false">
+        <input id="bp-join-code" class="bp-input bp-input--code" maxlength="16" inputmode="text"
+          autocapitalize="characters" autocomplete="off" spellcheck="false">
       </div>
       ${bondNameFieldHTML('bp-join-name')}
       <div class="bp-actions"><button type="button" class="bp-btn bp-btn--primary" data-do-join>${esc(bt('bond.join'))}</button></div>
@@ -1740,17 +1789,41 @@ async function openBondDetail(bondId) {
     return;
   }
 
-  // waiting / pending（接受方）
+  // waiting（发起方）/ pending（接受方）
+  const isHost = cur.role === 'host';
+  const expired = isHost && !cur.code;
+  const remainMs = Number(cur.expiresAt || 0) - Date.now();
+  const remainH = remainMs > 0 ? Math.max(1, Math.ceil(remainMs / 3600000)) : 0;
+  const codeHtml = cur.code
+    ? `<div class="bp-code">${Array.from(String(cur.code)).map((c) => `<span>${esc(c)}</span>`).join('')}</div>`
+    : '';
   openSheet({
     title: bt('tool.bond'),
     html: `
-      <div class="bp-code">${Array.from(String(cur.code || '')).map((c) => `<span>${esc(c)}</span>`).join('')}</div>
-      <p class="bp-line--dim" style="text-align:center">${esc(bt('bond.waitConfirm'))}</p>
+      ${expired ? `<p class="bp-line" style="text-align:center">${esc(bt('bond.expired'))}</p>` : codeHtml}
+      <p class="bp-line--dim" style="text-align:center">${esc(isHost && remainH ? `${bt('bond.expires')} ${remainH} ${bt('bond.hours')}` : bt('bond.waitConfirm'))}</p>
       <div class="bp-actions" style="justify-content:center">
+        ${isHost && !expired ? `<button type="button" class="bp-btn" data-copy-wait>${esc(bt('bond.copy'))}</button>` : ''}
+        ${isHost ? `<button type="button" class="bp-btn" data-renew>${esc(bt('bond.renew'))}</button>` : ''}
         <button type="button" class="bp-btn" data-refresh>${esc(bt('bond.check'))} ⟳</button>
       </div>
     `,
   }).addEventListener('click', async (e) => {
+    if (e.target.closest('[data-copy-wait]')) {
+      if (cur.code) void copyText(cur.code);
+      return;
+    }
+    if (e.target.closest('[data-renew]')) {
+      try {
+        await BOND.renewInvite(bondId);
+        closeSheet();
+        api?.toast?.(bt('bond.renewed'), 1400);
+        void openBondDetail(bondId);
+      } catch (err) {
+        api?.toast?.(BOND.describeBondError(err), 2200);
+      }
+      return;
+    }
     if (!e.target.closest('[data-refresh]')) return;
     const fresh = await BOND.refreshBond(bondId);
     closeSheet();
@@ -1765,40 +1838,96 @@ function openThreadSheet(bondId) {
   if (!bond) return;
   void BOND.markRead(bondId);
 
+  const scrollToEnd = (overlay) => {
+    requestAnimationFrame(() => {
+      // 气泡列表自己是滚动容器；它不在时兜底滚 sheet 主体
+      const list = overlay.querySelector('.bp-chat__list');
+      if (list) {
+        list.scrollTop = list.scrollHeight;
+        return;
+      }
+      const body = overlay.querySelector('.sheet__body');
+      if (body) body.scrollTop = body.scrollHeight;
+    });
+  };
+
   const build = () => {
     const list = BOND.getMessages(bondId);
     const peer = bondLabelOf(bond);
-    const thread = list.length
-      ? list.map((m) => {
-        const who = m.from === 'me' ? bt('bond.you') : peer;
-        return `
-        <div class="bp-msg ${m.from === 'me' ? 'bp-msg--me' : ''}">
-          <span class="bp-msg__from">${esc(who)}</span>
-          <span>${esc(m.body)}</span>
-          <span class="bp-msg__time">${esc(new Date(m.at).toTimeString().slice(0, 5))}</span>
-        </div>`;
-      }).join('')
-      : `<p class="bp-line--dim">${esc(bt('bond.noMsg'))}</p>`;
+    const initial = String(peer || '?').trim().slice(0, 1).toUpperCase();
+    let lastDay = '';
+    const rows = [];
+    list.forEach((m) => {
+      const at = new Date(m.at);
+      const dayKey = at.toDateString();
+      if (dayKey !== lastDay) {
+        lastDay = dayKey;
+        const isToday = dayKey === new Date().toDateString();
+        rows.push(`<div class="bp-chat__day"><span>${esc(isToday ? bt('bond.today') : `${at.getMonth() + 1}/${at.getDate()}`)}</span></div>`);
+      }
+      const me = m.from === 'me';
+      rows.push(`
+        <div class="bp-chat__row ${me ? 'bp-chat__row--me' : ''}">
+          ${me ? '' : `<span class="bp-chat__avatar" aria-hidden="true">${esc(initial)}</span>`}
+          <div class="bp-chat__stack">
+            <div class="bp-chat__bubble">${esc(m.body)}</div>
+            <span class="bp-chat__time">${esc(at.toTimeString().slice(0, 5))}</span>
+          </div>
+        </div>`);
+    });
+    const thread = rows.length
+      ? rows.join('')
+      : `<p class="bp-chat__empty">${esc(bt('bond.noMsg'))}</p>`;
     const tpls = [
       ['weather', 'bond.line.umbrella'],
       ['care', 'bond.line.sleep'],
       ['warm', 'bond.line.miss'],
     ];
     return `
-      <div class="bp-thread">${thread}</div>
-      <div class="bp-chips" style="margin:0.75rem 0">
-        ${tpls.map(([kind, key]) => `<button type="button" class="bp-btn" data-tpl="${kind}" data-tpl-text="${esc(bt(key))}">${esc(bt(`bond.tpl.${kind}`))}</button>`).join('')}
+      <div class="bp-chat">
+        <div class="bp-chat__head">
+          <span class="bp-chat__avatar bp-chat__avatar--lg" aria-hidden="true">${esc(initial)}</span>
+          <div class="bp-chat__ident">
+            <div class="bp-chat__name">${esc(peer)}</div>
+            <div class="bp-chat__sub">${esc(bt('bond.active'))} · ${esc(bt('bond.rule'))}</div>
+          </div>
+        </div>
+        <div class="bp-chat__list">${thread}</div>
       </div>
-      <div class="bp-chips">
-        <input id="bp-msg-input" class="bp-input" maxlength="40" placeholder="${esc(bt('bond.sayPlaceholder'))}" style="flex:1 1 auto">
-        <button type="button" class="bp-btn bp-btn--primary" data-send>${esc(bt('bond.say'))}</button>
+      <div class="bp-chat__composer">
+        <div class="bp-chips bp-chat__tpls">
+          ${tpls.map(([kind, key]) => `<button type="button" class="bp-btn bp-btn--ghost" data-tpl="${kind}" data-tpl-text="${esc(bt(key))}">${esc(bt(`bond.tpl.${kind}`))}</button>`).join('')}
+        </div>
+        <div class="bp-chat__inputrow">
+          <input id="bp-msg-input" class="bp-input" maxlength="40" enterkeyhint="send" placeholder="${esc(bt('bond.sayPlaceholder'))}">
+          <button type="button" class="bp-chat__send" data-send aria-label="${esc(bt('bond.send'))}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 2 11 13"></path><path d="M22 2 15 22 11 13 2 9z"></path>
+            </svg>
+          </button>
+        </div>
+        <p class="bp-line--dim bp-chat__note">${esc(bt('bond.remaining'))} ${BOND.remainingToday()} ${esc(bt('bond.lines'))} · ${esc(bt('bond.keep'))}</p>
       </div>
-      <p class="bp-line--dim" style="margin-top:0.5rem">${esc(bt('bond.remaining'))} ${BOND.remainingToday()} ${esc(bt('bond.lines'))}</p>
-      <p class="bp-line--dim" style="margin-top:0.25rem">${esc(bt('bond.keep'))}</p>
     `;
   };
 
   const overlay = openSheet({ title: bondLabelOf(bond), html: build() });
+  scrollToEnd(overlay);
+
+  const send = async () => {
+    const input = $('#bp-msg-input', overlay);
+    const text = String(input?.value || '').trim();
+    if (!text) return;
+    const res = await BOND.sendMessage(bondId, 'warm', text);
+    if (res.ok) {
+      overlay.querySelector('.sheet__body').innerHTML = build();
+      scrollToEnd(overlay);
+      api?.toast?.(bt('bond.sendOk'), 1200);
+    } else {
+      api?.toast?.(res.text || bt('bond.sendFail'), 1800);
+    }
+  };
+
   overlay.addEventListener('click', async (e) => {
     const tpl = e.target.closest('[data-tpl]');
     if (tpl) {
@@ -1809,20 +1938,24 @@ function openThreadSheet(bondId) {
       }
       return;
     }
-    if (e.target.closest('[data-send]')) {
-      const input = $('#bp-msg-input', overlay);
-      const text = String(input?.value || '').trim();
-      if (!text) return;
-      const res = await BOND.sendMessage(bondId, 'warm', text);
-      if (res.ok) {
-        if (input) input.value = '';
-        overlay.querySelector('.sheet__body').innerHTML = build();
-        api?.toast?.(bt('bond.sendOk'), 1200);
-      } else {
-        api?.toast?.(res.text || bt('bond.sendFail'), 1800);
-      }
-    }
+    if (e.target.closest('[data-send]')) await send();
   });
+
+  overlay.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    if (e.target?.id !== 'bp-msg-input') return;
+    e.preventDefault();
+    void send();
+  });
+}
+
+/** 首页铃铛与未读提示条用：直接打开这段牵手的聊天（未连上时打开详情） */
+export function openBondMessages(bondId) {
+  const bond = BOND.getBonds().find((b) => b.id === bondId);
+  if (!bond) return false;
+  if (bond.status === 'active') openThreadSheet(bondId);
+  else void openBondDetail(bondId);
+  return true;
 }
 
 /* -------------------------------------------------------- 工具页面 */
@@ -2618,6 +2751,336 @@ function exportWatchCard(a, b, rts) {
   }, 'image/jpeg', 0.92);
 }
 
+/* ------------------------------------------------ 兑换码（v2.9.10） */
+
+const REDEEM_ERR_TEXT = {
+  empty: 'redeem.err.empty',
+  notFound: 'redeem.err.notFound',
+  expired: 'redeem.err.expired',
+  used: 'redeem.err.used',
+  server: 'redeem.err.server',
+  net: 'redeem.err.net',
+};
+
+function renderRedeemTool() {
+  const body = $('#tool-body');
+  if (!body) return;
+  const state = REDEEM.getRedeem();
+  body.innerHTML = `
+    <div class="card">
+      <div class="card__title">${esc(bt('tool.redeem'))}</div>
+      <p class="bp-line--dim">${esc(bt('redeem.intro'))}</p>
+      <p class="bp-line--dim" style="margin-top:6px">${esc(bt('redeem.singleUse'))}</p>
+      ${state ? `
+        <div class="bp-actions" style="margin-top:var(--space-3);align-items:center">
+          <span class="bp-bond__name">${esc(bt('redeem.statusOn'))}</span>
+          <button type="button" class="bp-btn" data-bp="redeem-clear">${esc(bt('redeem.clear'))}</button>
+        </div>` : `
+        <div style="margin-top:var(--space-3)">
+          <label class="bp-line--dim" for="redeem-code">${esc(bt('redeem.input'))}</label>
+          <input id="redeem-code" class="bp-input" autocomplete="off" spellcheck="false"
+            maxlength="64" placeholder="${esc(bt('redeem.placeholder'))}"
+            style="margin-top:6px;font-family:var(--font-mono);letter-spacing:1px">
+          <div class="bp-actions" style="margin-top:var(--space-3)">
+            <button type="button" class="bp-btn bp-btn--primary" data-bp="redeem-submit">${esc(bt('redeem.submit'))}</button>
+          </div>
+        </div>`}
+    </div>
+    <div class="card">
+      <div class="card__title">${esc(bt('redeem.adminEntry'))}</div>
+      <div class="bp-actions">
+        <button type="button" class="bp-btn" data-bp="redeem-admin">${esc(bt('redeem.adminTitle'))}</button>
+      </div>
+    </div>`;
+
+  body.querySelector('[data-bp="redeem-submit"]')?.addEventListener('click', submitRedeem);
+  body.querySelector('[data-bp="redeem-admin"]')?.addEventListener('click', openAdminSheet);
+  body.querySelector('[data-bp="redeem-clear"]')?.addEventListener('click', openRedeemClear);
+  const input = body.querySelector('#redeem-code');
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      void submitRedeem();
+    }
+  });
+}
+
+async function submitRedeem() {
+  const input = $('#redeem-code');
+  const btn = $('[data-bp="redeem-submit"]');
+  const code = String(input?.value || '').trim();
+  if (!code) {
+    api?.toast?.(bt('redeem.err.empty'), 1600);
+    return;
+  }
+  if (btn) btn.disabled = true;
+  const res = await REDEEM.redeem(code);
+  if (btn) btn.disabled = false;
+  if (res.ok) {
+    api?.toast?.(bt('redeem.ok'), 1800);
+    renderRedeemTool();
+    return;
+  }
+  api?.toast?.(bt(REDEEM_ERR_TEXT[res.error] || 'redeem.err.net'), 2200);
+}
+
+function openRedeemClear() {
+  openSheet({
+    title: bt('redeem.clear'),
+    html: `
+      <p class="bp-line--dim">${esc(bt('redeem.clearHint'))}</p>
+      <div class="bp-actions" style="margin-top:var(--space-3)">
+        <button type="button" class="bp-btn" data-bp="redeem-clear-ok">${esc(bt('redeem.clear'))}</button>
+      </div>`,
+    onMount: (overlay) => {
+      overlay.querySelector('[data-bp="redeem-clear-ok"]')?.addEventListener('click', () => {
+        REDEEM.clearRedeem();
+        closeSheet();
+        renderRedeemTool();
+      });
+    },
+  });
+}
+
+/** 主站深链 ?admin=1 用：先落到兑换码页，再直接打开管理面板 */
+export function openRedeemAdmin() {
+  renderRedeemTool();
+  openAdminSheet();
+}
+
+function adminLoginHTML() {
+  return `
+    <p class="bp-line--dim">${esc(bt('redeem.adminToken'))}</p>
+    <input id="ra-token" class="bp-input" type="password" autocomplete="off" spellcheck="false" style="margin-top:8px">
+    <div class="bp-actions" style="margin-top:var(--space-3)">
+      <button type="button" class="bp-btn bp-btn--primary" data-ra="login">${esc(bt('redeem.adminLogin'))}</button>
+    </div>
+    <p class="tool__hint" id="ra-tip"></p>`;
+}
+
+function adminPanelHTML() {
+  return `
+    <div data-ra-root>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span class="bp-line--dim" id="ra-overview">${esc(bt('redeem.loading'))}</span>
+        <button type="button" class="bp-btn" data-ra="logout">${esc(bt('redeem.logout'))}</button>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card__title">${esc(bt('redeem.gen'))}</div>
+        <div class="bp-actions">
+          <input id="ra-count" class="bp-input" type="number" min="1" max="100" value="1" style="width:72px" aria-label="${esc(bt('redeem.count'))}">
+          <input id="ra-ttl" class="bp-input" type="number" min="1" max="3650" value="30" style="width:88px" aria-label="${esc(bt('redeem.ttl'))}">
+          <button type="button" class="bp-btn bp-btn--primary" data-ra="gen">${esc(bt('redeem.gen'))}</button>
+        </div>
+        <div id="ra-gen" style="margin-top:8px"></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card__title">${esc(bt('redeem.codes'))}</div>
+        <div id="ra-codes" class="bp-line--dim">${esc(bt('redeem.loading'))}</div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card__title">${esc(bt('redeem.ban'))}</div>
+        <div class="bp-actions">
+          <input id="ra-ip" class="bp-input" placeholder="${esc(bt('redeem.ip'))}" style="flex:1;min-width:110px">
+          <input id="ra-hours" class="bp-input" type="number" min="0" value="0" style="width:88px" aria-label="${esc(bt('redeem.hours'))}">
+          <button type="button" class="bp-btn" data-ra="ban">${esc(bt('redeem.ban'))}</button>
+        </div>
+        <div id="ra-banned" style="margin-top:8px"></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card__title">${esc(bt('redeem.ips'))}</div>
+        <div id="ra-ips" class="bp-line--dim">${esc(bt('redeem.loading'))}</div>
+      </div>
+    </div>`;
+}
+
+function adminRow(left, right, action, arg) {
+  return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)">
+    <span style="flex:1;min-width:0">${left}</span>
+    ${action ? `<button type="button" class="bp-btn" data-ra="${esc(action)}" data-arg="${esc(arg || '')}">${esc(bt(action === 'unban' ? 'redeem.unban' : action === 'revoke' ? 'redeem.revoke' : 'redeem.ban'))}</button>` : ''}
+    ${right || ''}
+  </div>`;
+}
+
+function openAdminSheet() {
+  const token = REDEEM.getAdminToken();
+  openSheet({
+    title: bt('redeem.adminTitle'),
+    html: token ? adminPanelHTML() : adminLoginHTML(),
+    onMount: (overlay) => {
+      if (token) mountAdminPanel(overlay);
+      else mountAdminLogin(overlay);
+    },
+  });
+}
+
+function mountAdminLogin(overlay) {
+  const input = overlay.querySelector('#ra-token');
+  const tip = overlay.querySelector('#ra-tip');
+  const submit = async () => {
+    const value = String(input?.value || '').trim();
+    if (!value) return;
+    if (tip) tip.textContent = bt('redeem.loading');
+    const res = await REDEEM.admin(value, { action: 'overview' });
+    if (!res.ok) {
+      if (tip) tip.textContent = bt(res.error === 'bad_token' ? 'redeem.adminBad' : 'redeem.fail');
+      return;
+    }
+    REDEEM.setAdminToken(value);
+    closeSheet();
+    openAdminSheet();
+  };
+  overlay.querySelector('[data-ra="login"]')?.addEventListener('click', submit);
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      void submit();
+    }
+  });
+  input?.focus?.();
+}
+
+function mountAdminPanel(overlay) {
+  const root = overlay.querySelector('[data-ra-root]');
+  if (!root) return;
+  let busy = false;
+
+  const paint = async () => {
+    const token = REDEEM.getAdminToken();
+    const [ov, codes, banned, ips] = await Promise.all([
+      REDEEM.admin(token, { action: 'overview' }),
+      REDEEM.admin(token, { action: 'list_codes', limit: 20 }),
+      REDEEM.admin(token, { action: 'list_banned' }),
+      REDEEM.admin(token, { action: 'list_ips', limit: 20 }),
+    ]);
+    if (ov.status === 401) {
+      REDEEM.clearAdminToken();
+      closeSheet();
+      openAdminSheet();
+      return;
+    }
+
+    const counts = (ov.ok && ov.data && ov.data.counts) || {};
+    const ovHost = overlay.querySelector('#ra-overview');
+    if (ovHost) {
+      ovHost.textContent = ov.ok
+        ? `${bt('redeem.banned')} ${Number(counts.bannedIps) || 0} · ${bt('redeem.ips')} ${Number(counts.activeIps) || 0} · ${bt('redeem.codes')} ${Number(counts.redeemCodesTotal) || 0} / ${Number(counts.redeemCodesUsed) || 0}`
+        : bt('redeem.fail');
+    }
+
+    const codeItems = (codes.ok && codes.data && codes.data.items) || [];
+    const codesHost = overlay.querySelector('#ra-codes');
+    if (codesHost) {
+      codesHost.innerHTML = codeItems.length
+        ? codeItems.map((c) => adminRow(
+          `<b style="font-family:var(--font-mono);font-size:var(--text-xs)">${esc(String(c.hash || '').slice(0, 10))}</b><br>
+           <span class="bp-line--dim">${esc(new Date(Number(c.createdAt) || 0).toLocaleString())}</span>`,
+          `<span style="font-size:var(--text-xs);color:${c.used ? '#f2b07a' : 'rgba(255,255,255,.55)'}">${c.used ? '●' : '○'}</span>`,
+          c.used ? '' : 'revoke',
+          c.hash,
+        )).join('')
+        : `<p class="bp-line--dim">${esc(bt('redeem.empty'))}</p>`;
+    }
+
+    const bannedItems = (banned.ok && banned.data && banned.data.items) || [];
+    const bannedHost = overlay.querySelector('#ra-banned');
+    if (bannedHost) {
+      bannedHost.innerHTML = bannedItems.length
+        ? bannedItems.map((b) => adminRow(
+          `<b style="font-family:var(--font-mono);font-size:var(--text-xs)">${esc(b.ip || '')}</b><br>
+           <span class="bp-line--dim">${esc(b.reason || '')} · ${esc(new Date(Number(b.bannedAt) || 0).toLocaleString())}</span>`,
+          '',
+          'unban',
+          b.ip,
+        )).join('')
+        : `<p class="bp-line--dim">${esc(bt('redeem.empty'))}</p>`;
+    }
+
+    const ipItems = (ips.ok && ips.data && ips.data.items) || [];
+    const ipsHost = overlay.querySelector('#ra-ips');
+    if (ipsHost) {
+      ipsHost.innerHTML = ipItems.length
+        ? ipItems.map((x) => adminRow(
+          `<b style="font-family:var(--font-mono);font-size:var(--text-xs)">${esc(x.ip || '')}</b><br>
+           <span class="bp-line--dim">${esc(new Date(Number(x.lastSeen) || 0).toLocaleString())} · ${Number(x.count) || 0}</span>`,
+          '',
+          'fill',
+          x.ip,
+        )).join('')
+        : `<p class="bp-line--dim">${esc(bt('redeem.empty'))}</p>`;
+    }
+  };
+
+  overlay.addEventListener('click', async (e) => {
+    const copyBox = e.target.closest('.ra-code');
+    if (copyBox && copyBox.dataset.code) {
+      await copyText(copyBox.dataset.code);
+      return;
+    }
+
+    const btn = e.target.closest('[data-ra]');
+    if (!btn) return;
+    const action = btn.dataset.ra;
+    const arg = btn.dataset.arg || '';
+
+    if (action === 'logout') {
+      REDEEM.clearAdminToken();
+      closeSheet();
+      openAdminSheet();
+      return;
+    }
+    if (action === 'fill') {
+      const ipInput = overlay.querySelector('#ra-ip');
+      if (ipInput) ipInput.value = arg;
+      return;
+    }
+    if (busy) return;
+    busy = true;
+    btn.disabled = true;
+
+    try {
+      const token = REDEEM.getAdminToken();
+      if (action === 'gen') {
+        const count = Number(overlay.querySelector('#ra-count')?.value) || 1;
+        const ttlDays = Number(overlay.querySelector('#ra-ttl')?.value) || 30;
+        const res = await REDEEM.admin(token, { action: 'gen_code', count, ttlDays });
+        const genHost = overlay.querySelector('#ra-gen');
+        if (res.ok && genHost) {
+          const list = (res.data.codes || []).map((c) => c.code);
+          genHost.innerHTML = list.length
+            ? `<p class="bp-line--dim">${esc(bt('redeem.generated'))}</p>
+               <div class="ra-code" data-code="${esc(list.join('\n'))}"
+                 style="margin-top:6px;font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.7;word-break:break-all;cursor:pointer">${list.map((c) => esc(c)).join('<br>')}</div>`
+            : `<p class="bp-line--dim">${esc(bt('redeem.empty'))}</p>`;
+          await paint();
+        } else {
+          api?.toast?.(bt('redeem.fail'), 1600);
+        }
+      } else if (action === 'revoke') {
+        await REDEEM.admin(token, { action: 'revoke_code', hash: arg });
+        await paint();
+      } else if (action === 'ban') {
+        const ip = String(overlay.querySelector('#ra-ip')?.value || '').trim();
+        const hours = Number(overlay.querySelector('#ra-hours')?.value) || 0;
+        if (!ip) {
+          api?.toast?.(bt('redeem.ip'), 1400);
+        } else {
+          await REDEEM.admin(token, { action: 'ban_ip', ip, ttlHours: hours, reason: 'manual' });
+          await paint();
+        }
+      } else if (action === 'unban') {
+        await REDEEM.admin(token, { action: 'unban_ip', ip: arg });
+        await paint();
+      }
+    } finally {
+      busy = false;
+      btn.disabled = false;
+    }
+  });
+
+  void paint();
+}
+
 /* ------------------------------------------------ 工具页入口 */
 
 export function renderBlueprintTool(id) {
@@ -2635,6 +3098,7 @@ export function renderBlueprintTool(id) {
     case 'climate': $('#tool-title').textContent = bt('tool.climate'); renderClimateTool(); return true;
     case 'wrapped': $('#tool-title').textContent = bt('tool.wrapped'); renderWrappedTool(); return true;
     case 'warnings': $('#tool-title').textContent = bt('tool.warnings'); renderWarningLogTool(); return true;
+    case 'redeem': $('#tool-title').textContent = bt('tool.redeem'); renderRedeemTool(); return true;
     default: return false;
   }
 }
@@ -2651,7 +3115,7 @@ export function renderBlueprintTool(id) {
 
 const BP_TOOLS = new Set([
   'people', 'bond', 'board', 'letters', 'colors', 'promises',
-  'climate', 'wrapped', 'warnings', 'sky', 'album', 'watch',
+  'climate', 'wrapped', 'warnings', 'sky', 'album', 'watch', 'redeem',
 ]);
 
 const TOOL_EMOJI = {
@@ -2667,6 +3131,7 @@ const TOOL_EMOJI = {
   sky: '🌌',
   album: '📷',
   watch: '🧭',
+  redeem: '🎟️',
 };
 
 const TOOL_SVG = {
@@ -2685,7 +3150,7 @@ const DISCOVER_GROUPS = [
   ['discover.group.relations', ['people', 'bond', 'board', 'letters']],
   ['discover.group.memory', ['diary', 'album', 'wrapped', 'warnings', 'colors', 'promises']],
   ['discover.group.climate', ['calendar', 'climate', 'compare', 'citycompare', 'watch', 'aqimap', 'sunmoon']],
-  ['discover.group.tools', ['life', 'widget', 'sharecard', 'sky']],
+  ['discover.group.tools', ['life', 'widget', 'sharecard', 'sky', 'redeem']],
 ];
 
 function toolTitle(id) {
