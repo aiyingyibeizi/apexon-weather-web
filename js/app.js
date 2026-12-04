@@ -145,6 +145,99 @@ function setupErrorLogger() {
 setupErrorLogger();
 
 
+/* ============================
+   站点公告与强制更新策略（由 api.apexon.qzz.io/admin 配置）
+   公告 = 首页顶部可关闭条；强制更新 = 低于后台门槛时遮住界面
+   ============================ */
+const SITE_API = String(CONFIG.bondApiBase || 'https://weather-api.apexon.qzz.io').replace(/\/+$/, '');
+const NOTICE_SEEN_KEY = 'apexon_notice_seen';
+
+async function loadSiteNotice() {
+  try {
+    const res = await fetch(`${SITE_API}/notice`, { cache: 'no-store' });
+    const data = await res.json().catch(() => ({}));
+    const notice = data && data.notice;
+    if (!notice || !notice.text) return;
+    const stamp = String(notice.updatedAt || notice.text);
+    if (localStorage.getItem(NOTICE_SEEN_KEY) === stamp) return;
+    const page = $('#page-home');
+    if (!page || document.getElementById('site-notice')) return;
+    const bar = document.createElement('div');
+    bar.id = 'site-notice';
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.65;'
+      + (notice.level === 'warn'
+        ? 'background:rgba(255,176,32,.16);border:1px solid rgba(255,176,32,.38);color:#ffd591;'
+        : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--text-2,#c9d2e0);');
+    const text = document.createElement('span');
+    text.style.flex = '1';
+    text.textContent = String(notice.text);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '×';
+    close.setAttribute('aria-label', '关闭');
+    close.style.cssText = 'background:none;border:none;color:inherit;font-size:18px;line-height:1;padding:0 2px;cursor:pointer;opacity:.7';
+    close.addEventListener('click', () => {
+      try { localStorage.setItem(NOTICE_SEEN_KEY, stamp); } catch { /* 隐私模式写入失败也不影响关闭 */ }
+      bar.remove();
+    });
+    bar.append(text, close);
+    page.insertBefore(bar, page.firstChild);
+  } catch {
+    // 公告拉不到就不显示，绝不打扰启动
+  }
+}
+
+async function enforceSitePolicy() {
+  try {
+    const res = await fetch(`${SITE_API}/site-config`, { cache: 'no-store' });
+    const data = await res.json().catch(() => ({}));
+    const cfg = data && data.config;
+    const min = Number(cfg && cfg.minVersionCode) || 0;
+    if (!min || Number(CONFIG.versionCode) >= min) return;
+    showForceUpdate(cfg, min);
+  } catch {
+    // 接口未部署或离线时放行，不能把用户锁在门外
+  }
+}
+
+function showForceUpdate(cfg, min) {
+  if (document.getElementById('force-update')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'force-update';
+  wrap.setAttribute('role', 'alertdialog');
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,10,14,.93);backdrop-filter:blur(10px)';
+  const box = document.createElement('div');
+  box.style.cssText = 'max-width:420px;width:100%;background:#141821;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px;color:#eef2f8;text-align:center';
+  const title = document.createElement('div');
+  title.textContent = t('update.found');
+  title.style.cssText = 'font-size:18px;font-weight:600;margin-bottom:10px';
+  const msg = document.createElement('p');
+  msg.textContent = String(cfg.message || '').trim() || (String(getLanguage()).startsWith('zh')
+    ? `当前版本过低，请更新到 ${cfg.minVersionName || min} 后继续使用。`
+    : `This version is too old. Please update to ${cfg.minVersionName || min} to continue.`);
+  msg.style.cssText = 'font-size:14px;line-height:1.7;color:#aab3c2;margin:0 0 8px';
+  const ver = document.createElement('p');
+  ver.textContent = `${CONFIG.appVersion} (${CONFIG.versionCode}) → ${cfg.minVersionName || min}`;
+  ver.style.cssText = 'font-size:12px;color:#7d8798;margin:0 0 18px';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = t('update.now');
+  btn.style.cssText = 'width:100%;padding:12px 16px;border-radius:12px;border:none;background:#2f6bff;color:#fff;font-size:15px;font-weight:600;cursor:pointer';
+  btn.addEventListener('click', async () => {
+    const manifest = await checkRemoteUpdate().catch(() => null);
+    if (manifest) {
+      installRemoteUpdate(manifest);
+      return;
+    }
+    location.href = cfg.link || 'https://apexon.qzz.io';
+  });
+  box.append(title, msg, ver, btn);
+  wrap.appendChild(box);
+  document.body.appendChild(wrap);
+}
+
+
 /** AQI 六级分档（0 优 → 5 严重污染），供圆环、趋势条、颜色统一取档 */
 const AQI_LEVELS = [50, 100, 150, 200, 300, Infinity];
 function aqiLevelIndex(value) {
@@ -449,6 +542,10 @@ export async function initApp() {
   if (isNativeApp()) {
     setTimeout(() => { checkRemoteUpdate(); }, 4000);
   }
+
+  // 后台可配置的公告条与强制更新门槛（拉不到就静默放行）
+  void loadSiteNotice();
+  void enforceSitePolicy();
 
   // 每5分钟静默自动刷新天气数据。
   // 两个必须的刹车：
@@ -4046,6 +4143,7 @@ function setupSyncGroup() {
  * 不再需要手写 HTML，也不会因为条目增加而撑高设置页。
  */
 const CHANGELOG_RELEASES = [
+  { version: '2.9.12', date: '2026-12-04', key: 'changelog.v2912', kind: 'improve' },
   { version: '2.9.11', date: '2026-12-03', key: 'changelog.v2911', kind: 'improve' },
   { version: '2.9.10', date: '2026-12-03', key: 'changelog.v2910', kind: 'fix' },
   { version: '2.9.9', date: '2026-11-21', key: 'changelog.v299', kind: 'improve' },

@@ -6043,6 +6043,50 @@ const V2911_CHANGELOG = {
   ],
 };
 
+/** v2.9.12 —— 首页公告条 / 后台强制更新门槛 */
+const V2912_CHANGELOG = {
+  'zh-CN': [
+    '首页顶部新增公告条：管理员在控制台发布后，打开即见，可手动关闭；换成新公告会重新出现。',
+    '后台可设置最低版本：低于门槛的客户端会先提示更新，避免旧版本继续使用。',
+  ],
+  'zh-TW': [
+    '首頁頂部新增公告條：管理員在控制台發布後，打開即見，可手動關閉；換成新公告會重新出現。',
+    '後台可設定最低版本：低於門檻的用戶端會先提示更新，避免舊版本繼續使用。',
+  ],
+  'en': [
+    'New notice bar on the home screen: whatever the console publishes shows up on launch and can be dismissed; a new notice appears again.',
+    'Minimum version policy: clients below the threshold set in the console are asked to update first.',
+  ],
+  'ja': [
+    'ホーム上部にお知らせバーを追加：コンソールで公開すると起動時に表示され、閉じることもできます。新しいお知らせなら再表示されます。',
+    '最低バージョンを設定可能：基準より古いクライアントには先に更新を促します。',
+  ],
+  'ko': [
+    '홈 상단에 공지 바 추가: 콘솔에서 게시하면 실행 시 표시되고 닫을 수 있습니다. 새 공지는 다시 나타납니다.',
+    '최소 버전 설정: 기준보다 낮은 클라이언트에는 먼저 업데이트를 안내합니다.',
+  ],
+  'fr': [
+    "Nouvelle barre d'annonce en haut de l'accueil : ce que publie la console s'affiche au lancement et peut être fermé ; une nouvelle annonce réapparaît.",
+    "Version minimale configurable : les clients sous le seuil défini dans la console sont invités à se mettre à jour d'abord.",
+  ],
+  'de': [
+    'Neue Hinweisleiste oben auf der Startseite: Was die Konsole veröffentlicht, erscheint beim Start und lässt sich schließen; ein neuer Hinweis erscheint erneut.',
+    'Mindestversion einstellbar: Clients unter der in der Konsole gesetzten Grenze werden zuerst zum Update aufgefordert.',
+  ],
+  'es': [
+    'Nueva barra de avisos en la parte superior de inicio: lo que publique la consola aparece al abrir y se puede cerrar; un aviso nuevo vuelve a mostrarse.',
+    'Versión mínima configurable: los clientes por debajo del umbral definido en la consola deben actualizar primero.',
+  ],
+  'pt': [
+    'Nova barra de avisos no topo do início: o que a consola publicar aparece ao abrir e pode ser fechado; um novo aviso volta a aparecer.',
+    'Versão mínima configurável: os clientes abaixo do limite definido na consola têm de atualizar primeiro.',
+  ],
+  'ru': [
+    'Новая полоса объявлений сверху главной: опубликованное в консоли показывается при запуске и закрывается; новое объявление появится снова.',
+    'Настраиваемая минимальная версия: клиентам ниже порога из консоли сначала предлагается обновиться.',
+  ],
+};
+
 /** v2.9.9 —— 牵手称呼改为自己的备注 */
 const V299_CHANGELOG = {
   'zh-CN': [
@@ -6309,6 +6353,7 @@ const SYNC_EXTRA = {
   TRANSLATIONS[lang]['changelog.v299'] = V299_CHANGELOG[lang] || V299_CHANGELOG.en;
   TRANSLATIONS[lang]['changelog.v2910'] = V2910_CHANGELOG[lang] || V2910_CHANGELOG.en;
   TRANSLATIONS[lang]['changelog.v2911'] = V2911_CHANGELOG[lang] || V2911_CHANGELOG.en;
+  TRANSLATIONS[lang]['changelog.v2912'] = V2912_CHANGELOG[lang] || V2912_CHANGELOG.en;
   Object.assign(TRANSLATIONS[lang], SYNC_EXTRA[lang] || SYNC_EXTRA.en);
   Object.assign(TRANSLATIONS[lang], CHANGELOG_UI_STRINGS[lang] || CHANGELOG_UI_STRINGS.en);
 });
