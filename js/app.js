@@ -55,7 +55,9 @@ import { t, initI18n, setLanguage, getLanguage, onLanguageChange, getLanguages }
 import { locateByIp } from './geo-fallback.js';
 import { applyDeviceProfile } from './device-profiler.js';
 import { initBlueprint, updateBlueprint, renderBlueprintTool, openBondMessages } from './blueprint.js';
-import { totalUnread, latestUnread, getBonds } from './bond.js';
+import { totalUnread, latestUnread, getBonds, getQuietHours, setQuietHours, syncState, submitFeedback, remainingToday, getLimits, isBondUnlimited, pullMessages } from './bond.js';
+import { initFriendsPage, onFriendsPageEnter, openFriendChatByBondId, handleFriendsBack, renderFriendHomeStrip, closeFriendsOverlays } from './friends-page.js';
+import { initPrivacy, openPrivacyPage } from './privacy.js';
 import {
   isSupabaseConfigured,
   initSupabase,
@@ -510,6 +512,14 @@ export async function initApp() {
     // 蓝图内部跳到某个工具页（如牵手页里的兑换码按钮）
     navigate: openTool,
   });
+  window.__renderUnifiedFriendStrip = renderFriendHomeStrip;
+  initFriendsPage({
+    toast: showToast,
+    navigate: navigateTo,
+    getLocalWeather: () => (state.weather ? { temp: state.weather.realtime?.temp, text: state.weather.realtime?.text, city: state.currentCity } : null),
+    openPrivacy: openPrivacyPage,
+  });
+  renderFriendHomeStrip();
   setupDiscover();
   // 主站深链（v2.9.11）：?redeem=1 直接打开兑换页。
   // 管理后台已迁到 api.apexon.qzz.io/admin，天气站不再暴露任何管理入口。
@@ -543,9 +553,17 @@ export async function initApp() {
     setTimeout(() => { checkRemoteUpdate(); }, 4000);
   }
 
-  // 后台可配置的公告条与强制更新门槛（拉不到就静默放行）
-  void loadSiteNotice();
-  void enforceSitePolicy();
+  // 首启隐私同意门禁：同意后才启动云端同步、公告与强制更新检查
+  const startSiteServices = () => {
+    void loadSiteNotice();
+    void enforceSitePolicy();
+    void syncState().then((data) => {
+      if (data?.inbox?.length) showInboxNotices(data.inbox);
+      refreshBondQuotaUI();
+    });
+    void pullMessages();
+  };
+  initPrivacy({ onAgreed: startSiteServices });
 
   // 每5分钟静默自动刷新天气数据。
   // 两个必须的刹车：
@@ -615,6 +633,8 @@ function cacheElements() {
   elements.pages = {
     home: $('#page-home'),
     cities: $('#page-cities'),
+    friends: $('#page-friends'),
+    settings: $('#page-settings'),
     discover: $('#page-discover'),
     tool: $('#page-tool'),
     donate: $('#page-donate'),
@@ -622,8 +642,8 @@ function cacheElements() {
   elements.navItems = {
     home: $('#nav-home'),
     cities: $('#nav-cities'),
+    friends: $('#nav-friends'),
     discover: $('#nav-discover'),
-    settings: $('#nav-settings'),
   };
   elements.currentSection = $('#current-section');
   elements.hourlySection = $('#hourly-section');
@@ -638,7 +658,7 @@ function cacheElements() {
   elements.toast = $('#toast');
   elements.updateToast = $('#update-toast');
   elements.updateBtn = $('#btn-update-apply');
-  elements.settingsSheet = $('#settings-sheet');
+  elements.settingsSheet = null;
   elements.errorRetry = $('#error-retry');
   elements.errorRetryMsg = $('#error-retry-msg');
   elements.errorRetryBtn = $('#error-retry-btn');
@@ -750,15 +770,10 @@ function setupRouter() {
 }
 
 function navigateTo(page, pushState = true) {
-  // 设置页不再是一个独立页面，而是底部弹窗
-  if (page === 'settings') {
-    openSettingsSheet();
-    return;
-  }
-
   if (!elements.pages[page]) page = 'home';
 
   const prev = document.querySelector('.page--active');
+  if (state.currentPage === 'friends' && page !== 'friends') closeFriendsOverlays();
   // X8：旧页向上淡出（绝对定位、不占位），新页从 +20px 淡入，180ms 对称收尾
   if (prev && prev !== elements.pages[page]) {
     prev.classList.remove('page--active');
@@ -800,6 +815,15 @@ function navigateTo(page, pushState = true) {
     renderToolPage();
   } else if (page === 'donate') {
     renderDonatePage();
+  } else if (page === 'friends') {
+    onFriendsPageEnter();
+    renderFriendHomeStrip();
+  } else if (page === 'settings') {
+    themeControl?.__sync?.();
+    unitControl?.__sync?.();
+    void refreshAccountUI();
+    window.__syncQuietHoursUI?.();
+    refreshBondQuotaUI();
   } else if (page === 'home') {
     hideExitOverlay();
   }
@@ -835,12 +859,11 @@ function setupMessagesEntry() {
 
   const openLatest = () => {
     const latest = totalUnread() > 0 ? latestUnread() : null;
-    if (latest && openBondMessages(latest.bondId)) return;
+    if (latest?.bondId) { openFriendChatByBondId(latest.bondId); return; }
     const bonds = getBonds();
     const first = bonds.find((b) => b.status === 'active') || bonds[0];
-    if (first && openBondMessages(first.id)) return;
-    navigateTo('discover');
-    openTool('bond');
+    if (first) { openFriendChatByBondId(first.id); return; }
+    navigateTo('friends');
   };
 
   const refresh = () => {
@@ -853,6 +876,9 @@ function setupMessagesEntry() {
       );
     }
     if (dot) dot.hidden = count === 0;
+    const navDot = $('#nav-friends-dot');
+    if (navDot) navDot.hidden = count === 0;
+    renderFriendHomeStrip();
     if (!banner) return;
     // 关过的数量不再打扰；再来新消息（数量变大）会重新出现
     const dismissed = Number(storage.get(UNREAD_DISMISS_KEY, 0)) || 0;
@@ -914,6 +940,11 @@ function setupHeaderActions() {
   $('#btn-city-name')?.addEventListener('click', () => {
     if (navigator.vibrate) navigator.vibrate(8);
     navigateTo('cities');
+  });
+
+  $('#btn-settings-gear')?.addEventListener('click', () => {
+    if (navigator.vibrate) navigator.vibrate(8);
+    navigateTo('settings');
   });
 
   // 功能7：分享当前天气（优先系统分享面板，不支持则复制到剪贴板）
@@ -1079,6 +1110,8 @@ function setupKeyboardShortcuts() {
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || el?.isContentEditable) return;
 
     if (e.key === 'Escape') {
+      if (window.__privacyPageClose && window.__privacyPageClose()) { e.preventDefault(); return; }
+      if (state.currentPage === 'friends' && handleFriendsBack()) { e.preventDefault(); return; }
       if (closeTopOverlayForBack()) e.preventDefault();
       return;
     }
@@ -1109,11 +1142,10 @@ function setupKeyboardShortcuts() {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       $(`#theme-select .segmented__opt[data-value="${next}"]`)?.click();
     } else if (key === 'm') {
-      // H4：m 打开牵手对话
-      navigateTo('discover');
-      setTimeout(() => $('[data-bp-tool="bond"]')?.click(), 80);
+      // H4：m 打开好友
+      navigateTo('friends');
     } else if (['1', '2', '3', '4'].includes(key)) {
-      const pages = ['home', 'cities', 'discover', 'settings'];
+      const pages = ['home', 'cities', 'friends', 'discover'];
       navigateTo(pages[Number(key) - 1]);
     } else if (e.key === '?') {
       e.preventDefault();
@@ -1726,6 +1758,8 @@ const INDICES_ICONS = {
  * 生活指数渲染：用 API 返回的 name + category + text
  * category 作为等级标签，text 截取前 50 字作为简短建议
  */
+let indicesExpanded = false;
+
 function renderIndices(indices) {
   let indicesCard = $('#indices-section');
 
@@ -1783,6 +1817,35 @@ function renderIndices(indices) {
       </div>
     `;
   }).join('');
+
+  // 折叠摘要：默认只露三项，点「全部」展开
+  let summary = indicesCard.querySelector('#indices-summary');
+  if (!summary) {
+    summary = document.createElement('div');
+    summary.id = 'indices-summary';
+    summary.className = 'indices-summary';
+    container.parentNode.insertBefore(summary, container);
+  }
+  const escI = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const chosen = [];
+  const addPick = (item) => { if (item && !chosen.includes(item) && chosen.length < 3) chosen.push(item); };
+  const pick = (fn) => indices.find(fn);
+  addPick(pick((i) => String(i.type) === '3' || /穿衣/.test(i.name || '')));
+  addPick(pick((i) => String(i.type) === '5' || String(i.type) === '16' || /紫外|防晒/.test(i.name || '')));
+  addPick(pick((i) => /伞/.test(i.name || '') || String(i.type) === '15'));
+  indices.forEach((i) => addPick(i));
+  summary.innerHTML = `
+    <div class="indices-summary__items">
+      ${chosen.map((i) => `<span class="indices-summary__item"><span class="indices-summary__label">${escI(i.name || '')}</span><span class="indices-summary__value">${escI(i.category || '--')}</span></span>`).join('')}
+    </div>
+    <button type="button" class="indices-summary__toggle" aria-expanded="${indicesExpanded ? 'true' : 'false'}">${escI(t('indices.all'))} <span aria-hidden="true">›</span></button>
+  `;
+  container.classList.toggle('indices__grid--collapsed', !indicesExpanded);
+  summary.querySelector('.indices-summary__toggle')?.addEventListener('click', () => {
+    indicesExpanded = !indicesExpanded;
+    container.classList.toggle('indices__grid--collapsed', !indicesExpanded);
+    summary.querySelector('.indices-summary__toggle')?.setAttribute('aria-expanded', indicesExpanded ? 'true' : 'false');
+  });
 }
 
 /* ============================
@@ -2374,14 +2437,19 @@ function renderHourlyTrend(hourly) {
       <path class="trend__line" d="${curve}"></path>
     </svg>
   `;
+  const maxIdx = temps.indexOf(max);
+  const minIdx = temps.indexOf(min);
+  const clampLeft = (v) => Math.min(92, Math.max(8, v));
+  el.insertAdjacentHTML('beforeend', `
+    <span class="trend-pin trend-pin--hot" style="left:${clampLeft(xs[maxIdx]).toFixed(2)}%;top:${toY(max).toFixed(2)}%">${t('hourly.hottest')} ${displayTemp(max)}</span>
+    <span class="trend-pin trend-pin--cold" style="left:${clampLeft(xs[minIdx]).toFixed(2)}%;top:${toY(min).toFixed(2)}%">${t('hourly.coldest')} ${displayTemp(min)}</span>
+  `);
 
   if (legend) {
-    const maxIdx = temps.indexOf(max);
-    const minIdx = temps.indexOf(min);
     legend.hidden = false;
     legend.innerHTML = `
-      <span class="hourly__legend-chip">${t('share.high')} <b>${displayTemp(max)}</b><i>${formatHour(list[maxIdx].time)}</i></span>
-      <span class="hourly__legend-chip">${t('share.low')} <b>${displayTemp(min)}</b><i>${formatHour(list[minIdx].time)}</i></span>
+      <span class="hourly__legend-chip">${t('hourly.hottest')} <b>${displayTemp(max)}</b><i>${formatHour(list[maxIdx].time)}</i></span>
+      <span class="hourly__legend-chip">${t('hourly.coldest')} <b>${displayTemp(min)}</b><i>${formatHour(list[minIdx].time)}</i></span>
       ${maxPop > 0 ? `<span class="hourly__legend-chip hourly__legend-chip--pop">${svgIcon('droplet').outerHTML}<b>${Math.round(maxPop)}%</b></span>` : ''}
       <span class="hourly__day-chip" id="hourly-day-chip" hidden>${t('hourly.tomorrow')}</span>
     `;
@@ -2908,23 +2976,32 @@ function warningSeverity(w) {
   return Object.prototype.hasOwnProperty.call(SEVERITY_ORDER, color) ? color : 'blue';
 }
 
+let lastOfficialWarnings = [];
+let computedAlerts = [];
+
 function renderWarnings(warnings) {
+  lastOfficialWarnings = Array.isArray(warnings) ? warnings : [];
+  paintWarnings();
+}
+
+function paintWarnings() {
   if (!elements.warningSection) return;
-  if (!warnings || warnings.length === 0) {
+  const official = lastOfficialWarnings || [];
+  const local = computedAlerts || [];
+  if (!official.length && !local.length) {
     elements.warningSection.innerHTML = '';
-    // 空态必须 hidden：容器本身是网格/弹性子项，
-    // 留一个空盒子会额外吃掉一个 gap，在卡片列表末尾留下空白
     elements.warningSection.hidden = true;
     return;
   }
-
-  const topSeverity = warnings
-    .map(warningSeverity)
-    .reduce((a, b) => (SEVERITY_ORDER[b] > SEVERITY_ORDER[a] ? b : a), 'blue');
-  const collapse = warnings.length > 2;
+  const escW = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const topSeverity = official.length
+    ? official.map(warningSeverity).reduce((a, b) => (SEVERITY_ORDER[b] > SEVERITY_ORDER[a] ? b : a), 'blue')
+    : 'orange';
+  const total = official.length + local.length;
+  const collapse = total > 2;
 
   // G2：预警年表只归档真实出现过的条目，同城同日同标题只记一次
-  if (state.currentCity) recordWarnings(state.currentCity, warnings);
+  if (state.currentCity && official.length) recordWarnings(state.currentCity, official);
 
   elements.warningSection.hidden = false;
   elements.warningSection.innerHTML = `
@@ -2933,10 +3010,10 @@ function renderWarnings(warnings) {
         <span class="warning-card__dot" aria-hidden="true"></span>
         ${svgIcon('alertCircle').outerHTML}
         <span>${t('card.warnings')}</span>
-        <span class="warning-card__count">${t('warning.count', warnings.length)}</span>
+        <span class="warning-card__count">${t('warning.count', total)}</span>
       </div>
       <div class="warning-card__list ${collapse ? 'warning-card__list--collapsed' : ''}">
-        ${warnings.map((w) => `
+        ${official.map((w) => `
           <div class="warning-card__item">
             <div class="warning-card__headline">
               <div class="warning-card__title-text">${w.title}</div>
@@ -2944,6 +3021,14 @@ function renderWarnings(warnings) {
             </div>
             <div class="warning-card__time">${w.pubTime || ''}</div>
             ${w.text ? `<div class="warning-card__text">${w.text}</div>` : ''}
+          </div>
+        `).join('')}
+        ${local.map((a) => `
+          <div class="warning-card__item warning-card__item--local">
+            <div class="warning-card__headline">
+              <div class="warning-card__title-text">${escW(a.text)}</div>
+            </div>
+            ${a.detail ? `<div class="warning-card__text">${escW(a.detail)}</div>` : ''}
           </div>
         `).join('')}
       </div>
@@ -3691,39 +3776,12 @@ function setupPullToRefresh() {
 let sheetCloseTimer = null;
 
 function openSettingsSheet() {
-  if (!elements.settingsSheet) return;
-  if (sheetCloseTimer) {
-    clearTimeout(sheetCloseTimer);
-    sheetCloseTimer = null;
-  }
-  elements.settingsSheet.hidden = false;
-  // 触发 reflow 确保过渡动画生效
-  void elements.settingsSheet.offsetWidth;
-  elements.settingsSheet.classList.add('sheet-overlay--visible');
-  // 弹窗隐藏时元素尺寸为 0，分段控件滑块需要在可见后重新对位。
-  // 但这一步会强制同步布局，如果和「加类名」在同一帧里做，
-  // 浏览器要先算完布局才画第一帧，300ms 的滑入动画直接跳过去，看起来像没有动画。
-  // 先让遮罩按当前状态绘制一帧，再在下一帧对位。
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      themeControl?.__sync?.();
-      unitControl?.__sync?.();
-      // 额度会随使用变化，每次打开设置都重新取一次（登录用户读数据库、游客读代理快照）
-      void refreshAccountUI();
-    });
-  });
+  navigateTo('settings');
 }
 
 function closeSettingsSheet() {
-  if (!elements.settingsSheet) return;
-  if (sheetCloseTimer) clearTimeout(sheetCloseTimer);
-  // 菜单已挂到 overlay 上，若开着就一并收起，否则下次打开设置会"自带"一个展开的列表
   langControl?.__close?.();
-  elements.settingsSheet.classList.remove('sheet-overlay--visible');
-  sheetCloseTimer = setTimeout(() => {
-    elements.settingsSheet.hidden = true;
-    sheetCloseTimer = null;
-  }, 300);
+  if (state.currentPage === 'settings') navigateTo('home');
 }
 
 /* 分段控件：滑块跟随选中项移动（用于主题、温度单位） */
@@ -3859,6 +3917,78 @@ let unitControl = null;
 let langControl = null;
 let motionControl = null;
 
+/* ---- 首启后的系统通知 ---- */
+function showInboxNotices(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  try {
+    const saved = storage.get('apexon_inbox_saved', []) || [];
+    const ids = new Set(saved.map((x) => x && x.id));
+    const merged = [...saved, ...list.filter((x) => x && x.id && !ids.has(x.id))].slice(-20);
+    storage.set('apexon_inbox_saved', merged);
+  } catch (_) { /* ignore */ }
+  const wrap = document.createElement('div');
+  wrap.id = 'inbox-notice';
+  wrap.setAttribute('role', 'alertdialog');
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,12,20,.45);backdrop-filter:blur(6px)';
+  const box = document.createElement('div');
+  box.style.cssText = 'max-width:360px;width:100%;background:var(--bg-card-solid,#fff);color:var(--text-primary,#0D2438);border:1px solid var(--border-color,rgba(13,36,56,.12));border-radius:22px;padding:22px;box-shadow:0 18px 48px rgba(8,12,20,.22)';
+  const title = document.createElement('div');
+  title.textContent = t('inbox.title');
+  title.style.cssText = 'font-size:16px;font-weight:700;margin-bottom:12px';
+  const body = document.createElement('div');
+  body.style.cssText = 'display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow:auto;font-size:14px;line-height:1.7';
+  list.forEach((item) => {
+    const p = document.createElement('p');
+    p.style.cssText = 'margin:0;white-space:pre-wrap;word-break:break-word';
+    p.textContent = String(item?.text || '');
+    body.appendChild(p);
+  });
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = t('inbox.ok');
+  btn.style.cssText = 'margin-top:16px;width:100%;height:2.75rem;border:none;border-radius:14px;background:var(--brand-primary,#286CEB);color:#fff;font-size:15px;font-weight:600;cursor:pointer';
+  btn.addEventListener('click', () => wrap.remove());
+  box.append(title, body, btn);
+  wrap.appendChild(box);
+  document.body.appendChild(wrap);
+}
+
+/* ---- 夜间免打扰时段 ---- */
+function setupQuietHoursUI() {
+  const sw = $('#quiet-hours-switch');
+  const startSel = $('#quiet-start');
+  const endSel = $('#quiet-end');
+  const row = $('#quiet-range-row');
+  const sync = () => {
+    const q = getQuietHours();
+    if (sw) sw.setAttribute('aria-checked', q.enabled ? 'true' : 'false');
+    if (startSel) startSel.value = String(q.start);
+    if (endSel) endSel.value = String(q.end);
+    if (row) row.style.opacity = q.enabled ? '' : '0.5';
+  };
+  sw?.addEventListener('click', () => {
+    const next = sw.getAttribute('aria-checked') !== 'true';
+    setQuietHours({ enabled: next });
+    sync();
+  });
+  startSel?.addEventListener('change', () => { setQuietHours({ start: Number(startSel.value) }); sync(); });
+  endSel?.addEventListener('change', () => { setQuietHours({ end: Number(endSel.value) }); sync(); });
+  window.__syncQuietHoursUI = sync;
+  sync();
+}
+
+/* ---- 聊天今日剩余额度 ---- */
+function refreshBondQuotaUI() {
+  const el = $('#bond-quota-info');
+  if (!el) return;
+  const lim = getLimits();
+  const bonds = getBonds();
+  const active = bonds.find((b) => b.status === 'active') || null;
+  if (isBondUnlimited(active)) { el.textContent = '∞'; return; }
+  const rem = Math.max(0, remainingToday(active));
+  el.textContent = t('settings.chatQuotaFmt', rem, lim.maxBody || 140);
+}
+
 function setupSettingsSheet() {
   const clearCacheBtn = $('#clear-cache');
   const aboutVersion = $('#about-version');
@@ -3987,19 +4117,37 @@ function setupSettingsSheet() {
 
   setupSyncGroup();
 
-  sheetClose?.addEventListener('click', closeSettingsSheet);
-
-  // 点击遮罩关闭
-  elements.settingsSheet?.addEventListener('click', (e) => {
-    if (e.target === elements.settingsSheet) {
-      closeSettingsSheet();
-    }
+  sheetClose?.addEventListener('click', () => {
+    if (navigator.vibrate) navigator.vibrate(8);
+    closeSettingsSheet();
   });
 
-  // ESC 键关闭
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && elements.settingsSheet && !elements.settingsSheet.hidden) {
-      closeSettingsSheet();
+  setupQuietHoursUI();
+
+  // 隐私政策与意见反馈
+  $('#open-privacy-btn')?.addEventListener('click', () => { openPrivacyPage(); });
+  const feedbackBox = $('#feedback-box');
+  const feedbackStatus = $('#feedback-status');
+  $('#open-feedback-btn')?.addEventListener('click', () => {
+    if (feedbackBox) feedbackBox.hidden = !feedbackBox.hidden;
+  });
+  $('#feedback-submit')?.addEventListener('click', async () => {
+    const ta = $('#feedback-text');
+    const ct = $('#feedback-contact');
+    const text = String(ta?.value || '').trim();
+    if (!text) { showToast(t('settings.feedbackPlaceholder')); return; }
+    const btn = $('#feedback-submit');
+    if (btn) btn.disabled = true;
+    const res = await submitFeedback(text, String(ct?.value || '').trim());
+    if (btn) btn.disabled = false;
+    if (res.ok) {
+      if (ta) ta.value = '';
+      if (ct) ct.value = '';
+      if (feedbackStatus) { feedbackStatus.textContent = t('settings.feedbackSent'); feedbackStatus.hidden = false; }
+      showToast(t('settings.feedbackSent'));
+    } else {
+      if (feedbackStatus) { feedbackStatus.textContent = res.error || t('settings.feedbackFailed'); feedbackStatus.hidden = false; }
+      showToast(res.error || t('settings.feedbackFailed'));
     }
   });
 
@@ -4483,6 +4631,15 @@ function renderAlertBar(data) {
     alerts.push({ sev: 'warn', text: t('alert.rain', `${precip}mm`) });
   }
 
+  // 本地推算提醒合并进「天气预警」卡片，旧的吸顶条不再显示
+  computedAlerts = alerts.map((a) => ({ sev: a.sev, text: a.text, detail: a.detail || '' }));
+  el.hidden = true;
+  el.className = 'alert-bar';
+  el.innerHTML = '';
+  el.closest('.page')?.classList.remove('page--alert');
+  paintWarnings();
+  return;
+
   // 灾害/极端天气官方预警优先呈现：橙色及以上升级为 danger 强调色
   const warnings = Array.isArray(data?.warnings) ? data.warnings : [];
   if (warnings.length > 0) {
@@ -4718,6 +4875,27 @@ function renderOuting(hourly) {
   const verdict = bestScore >= 80 ? t('outing.great') : bestScore >= 60 ? t('outing.ok') : t('outing.poor');
   const tone = bestScore >= 80 ? 'great' : bestScore >= 60 ? 'ok' : 'poor';
 
+  const rt = state.weather?.realtime || {};
+  const tempNow = parseFloat(rt.feelsLike ?? rt.temp);
+  let dressKey = 'life.dress.mild';
+  if (Number.isFinite(tempNow)) {
+    if (tempNow >= 32) dressKey = 'life.dress.veryHot';
+    else if (tempNow >= 28) dressKey = 'life.dress.hot';
+    else if (tempNow >= 18) dressKey = 'life.dress.mild';
+    else if (tempNow >= 10) dressKey = 'life.dress.cool';
+    else if (tempNow >= 0) dressKey = 'life.dress.cold';
+    else dressKey = 'life.dress.veryCold';
+  }
+  const dressText = t(dressKey);
+  const extraChips = [];
+  const windNow = parseFloat(rt.windScale);
+  if (Number.isFinite(windNow) && windNow >= 6) extraChips.push(t('outing.windChip', Math.round(windNow)));
+  const aqiNow = Number(state.weather?.airQuality?.aqi);
+  if (Number.isFinite(aqiNow)) {
+    const lv = aqiNow <= 50 ? 0 : aqiNow <= 100 ? 1 : aqiNow <= 150 ? 2 : aqiNow <= 200 ? 3 : aqiNow <= 300 ? 4 : 5;
+    extraChips.push(`${t('card.aqi')} ${t(`aqi.level.${lv}`)}`);
+  }
+
   el.innerHTML = `
     <div class="outing__window">
       <span class="outing__time">${formatHour(start.fxTime)} – ${formatHour(endAt)}</span>
@@ -4728,7 +4906,10 @@ function renderOuting(hourly) {
       <span class="outing__chip">${t('outing.rainChip', avgPop)}</span>
       <span class="outing__chip">${t('outing.windChip', avgWind)}</span>
     </div>
-    <p class="outing__note">${t('outing.note')}</p>
+    <div class="outing__summary">
+      <span class="outing__dress">${escAttr(dressText)}</span>
+      ${extraChips.map((c) => `<span class="outing__extra">${escAttr(c)}</span>`).join('')}
+    </div>
   `;
 }
 
@@ -4934,6 +5115,10 @@ function setupDiscover() {
 
 function openTool(id) {
   if (!id) return;
+  if (id === 'people' || id === 'bond') {
+    navigateTo('friends');
+    return;
+  }
   state.currentTool = id;
   toolRequestId += 1; // 作废上一个工具的异步结果
   if (elements.toolTitle) {
@@ -5860,7 +6045,6 @@ function setupGestures() {
       if (state.currentPage !== 'home' || e.touches.length !== 1) return;
       // 横向可滚动区域与弹层内部不参与切城市手势
       if (e.target.closest('.hourly__scroll, .hourly__chart, .aqi, [data-no-swipe]')) return;
-      if (elements.settingsSheet && !elements.settingsSheet.hidden) return;
       const target = e.touches[0];
       startX = target.clientX;
       startY = target.clientY;
@@ -6063,7 +6247,9 @@ function closeTopOverlayForBack() {
     closeNativeUpdateDialog();
     return true;
   }
-  if (elements.settingsSheet && !elements.settingsSheet.hidden) {
+  if (window.__privacyPageClose && window.__privacyPageClose()) return true;
+  if (state.currentPage === 'friends' && handleFriendsBack()) return true;
+  if (state.currentPage === 'settings') {
     closeSettingsSheet();
     return true;
   }
@@ -6089,7 +6275,9 @@ function closeTopOverlayForBack() {
  * @returns {'exit'|'nav'|'dismiss'|'arm'}
  */
 function apexonHandleBack() {
+  if (window.__privacyGateActive && window.__privacyGateActive()) return 'dismiss';
   if (closeTopOverlayForBack()) return 'dismiss';
+  if (state.currentPage === 'friends' && handleFriendsBack()) return 'dismiss';
 
   const el = elements.exitOverlay;
   if (el && !el.hidden) {

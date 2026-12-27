@@ -6970,3 +6970,258 @@ html[data-theme="dark"][data-scene="night"] body {
   background-image: radial-gradient(90% 40% at 50% 0%, rgba(255, 172, 104, 0.05) 0%, rgba(255, 172, 104, 0) 70%);
   background-repeat: no-repeat;
 }
+
+/* ============================
+   v2.10.0 · 四 Tab、全屏设置页、首页重排与宣传片视觉
+   ============================ */
+
+/* 旧吸顶提醒条永久隐藏：提醒统一合并进「天气预警」卡片 */
+#alert-bar { display: none !important; }
+
+/* 底部导航好友未读点 */
+.nav__item { position: relative; }
+.nav__unread-dot {
+  position: absolute;
+  top: 0.45rem;
+  right: calc(50% - 1.15rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #FF5A4E;
+  box-shadow: 0 0 0 2px var(--bg-elevated, #fff);
+}
+
+/* 首页：气象详情合并卡（详情全宽在上，日出与空气质量并排） */
+.meta-combo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.meta-combo > .card__title { order: -2; grid-column: 1 / -1; }
+.meta-combo > #details-section { order: -1; }
+.meta-combo > #details-section,
+.meta-combo > .sun-card,
+.meta-combo > #aqi-section {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .meta-combo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .meta-combo > #details-section { grid-column: 1 / -1; }
+}
+
+/* 预警卡：橙色 4px 左边框强调（官方预警与本地推算同卡） */
+.warning-card { border-left: 4px solid var(--brand-accent, #FFAC1A); }
+.warning-card__item--local { border-top: 1px dashed var(--hairline, rgba(13, 36, 56, 0.12)); }
+
+/* 出门前看一眼：穿衣结论 + 补充标签 */
+.outing__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.outing__dress {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--brand-gradient-soft, rgba(40, 108, 235, 0.1));
+}
+.outing__extra {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--hairline, rgba(13, 36, 56, 0.12));
+}
+
+/* 生活指数折叠摘要 */
+.indices-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+.indices-summary__items { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.indices-summary__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-2, rgba(13, 36, 56, 0.05));
+  font-size: var(--text-xs);
+}
+.indices-summary__label { color: var(--text-secondary); }
+.indices-summary__value { color: var(--text-primary); font-weight: 600; }
+.indices-summary__toggle {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--brand-text, #286CEB);
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius-full);
+}
+.indices__grid--collapsed { display: none !important; }
+
+/* 24h 曲线最冷/最热标注 */
+.hourly__chart { position: relative; }
+.trend-pin {
+  position: absolute;
+  transform: translate(-50%, 30%);
+  padding: 0.12rem 0.4rem;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.trend-pin--hot { color: #B45309; background: rgba(255, 172, 26, 0.2); }
+.trend-pin--cold { color: #1D4ED8; background: rgba(40, 108, 235, 0.16); transform: translate(-50%, -130%); }
+html[data-theme="dark"] .trend-pin--hot { color: #FFD18A; }
+html[data-theme="dark"] .trend-pin--cold { color: #A8C6FF; }
+
+/* 首页好友天气窄条容器 */
+#bp-care { width: 100%; }
+
+/* 设置页（全屏独立页） */
+#page-settings.page--active { gap: var(--space-3); }
+.tool__bar-spacer { width: 2.25rem; height: 2.25rem; }
+.settings-page-body {
+  padding: 0 0 calc(var(--space-10) + var(--safe-bottom));
+  overflow: visible;
+}
+@media (min-width: 768px) {
+  .settings-page-body {
+    max-width: 40rem;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+.settings-page-body .sheet__group {
+  background: var(--bg-card-solid, var(--surface-1, #fff));
+  border: 1px solid var(--border-color, rgba(13, 36, 56, 0.1));
+  border-radius: var(--radius-xl, 24px);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-4);
+  box-shadow: var(--shadow-card, 0 6px 20px rgba(13, 36, 56, 0.05));
+}
+.settings-page-body .sheet__hint { margin: 0 0 var(--space-2); }
+.quiet-range { display: inline-flex; align-items: center; gap: var(--space-2); }
+.quiet-select {
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-color, rgba(13, 36, 56, 0.14));
+  background: var(--surface-1, #fff);
+  color: var(--text-primary, #0D2438);
+  font-size: var(--text-sm);
+}
+.feedback-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.feedback-text,
+.feedback-contact {
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid var(--border-color, rgba(13, 36, 56, 0.14));
+  background: var(--surface-1, #fff);
+  color: var(--text-primary, #0D2438);
+  font-size: 16px;
+  font-family: inherit;
+  resize: vertical;
+}
+.feedback-text { min-height: 6.5rem; }
+.settings-page-body .sheet__btn--primary {
+  background: var(--brand-primary, #286CEB);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* 好友页在页面流中占满可用高度（桌面两栏 / 手机全宽） */
+#page-friends.page--active {
+  height: calc(100dvh - var(--header-h) - var(--space-2) - var(--space-6) - var(--nav-h) - var(--safe-bottom) - var(--space-8));
+  min-height: 380px;
+  gap: 0;
+}
+.main__inner:has(#page-friends.page--active) { max-width: 1120px; }
+.main:has(#page-friends.page--active) { padding-bottom: var(--space-4); }
+@media (min-width: 1024px) {
+  #page-friends.page--active {
+    height: calc(100dvh - var(--header-h) - var(--space-2) - var(--space-8));
+  }
+  .main__inner:has(#page-friends.page--active) { max-width: 1180px; }
+}
+
+/* 发现页折叠组 */
+.disc-more {
+  margin-top: var(--space-2);
+  border-radius: var(--radius-xl, 24px);
+  border: 1px solid var(--border-color, rgba(13, 36, 56, 0.1));
+  background: var(--bg-card-solid, var(--surface-1, #fff));
+  overflow: hidden;
+}
+.disc-more__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary, #466C8E);
+}
+.disc-more__summary::-webkit-details-marker { display: none; }
+.disc-more__title::after { content: ' ›'; opacity: 0.6; }
+.disc-more[open] .disc-more__title::after { content: ' ⌄'; }
+.disc-more__row { padding: 0 var(--space-4) var(--space-4); }
+
+/* 设置页顶栏：毛玻璃卡片，保证在天空背景上清晰可读 */
+.settings__bar {
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-xl, 24px);
+  background: var(--bg-elevated, rgba(255, 255, 255, 0.86));
+  border: 1px solid var(--border-color, rgba(13, 36, 56, 0.08));
+  backdrop-filter: var(--backdrop-blur, blur(16px));
+  -webkit-backdrop-filter: var(--backdrop-blur, blur(16px));
+}
+
+/* 好友页与发现页标题区：毛玻璃底，避免深色字压在天空背景上 */
+#page-friends .fp-head,
+#page-discover .discover__head {
+  background: var(--bg-elevated, rgba(255, 255, 255, 0.86));
+  border: 1px solid var(--border-color, rgba(13, 36, 56, 0.08));
+  border-radius: var(--radius-xl, 24px);
+  padding: var(--space-3) var(--space-4);
+  backdrop-filter: var(--backdrop-blur, blur(16px));
+  -webkit-backdrop-filter: var(--backdrop-blur, blur(16px));
+}
+
+/* 桌面端：好友页两栏较宽，把左侧竖排导航挪到最左，避免压住列表 */
+@media (min-width: 1024px) {
+  body:has(#page-friends.page--active) .nav { left: 1rem; }
+  body:has(#page-friends.page--active) .main { padding-left: 6.5rem; }
+}
+
+/* 出门前卡片内的 bp-life 补充块去掉重复的卡片外框 */
+#outing-section #bp-life {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin-top: var(--space-2);
+}

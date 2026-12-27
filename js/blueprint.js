@@ -23,6 +23,7 @@ import { initBondNotify, syncBondWatch, requestBondNotificationPermission } from
 import * as ALBUM from './album.js';
 import { getRealtimeWeather } from './api.js';
 import * as REDEEM from './redeem.js';
+import { openFriendChatByBondId } from './friends-page.js';
 
 /* ---------------------------------------------------------- 三语表 */
 
@@ -152,7 +153,7 @@ const BT = {
   'bond.active': ['已经连上了', '已經連上了', 'Connected'],
   'bond.revoke': ['先到这里', '先到這裡', 'End this'],
   'bond.revokeTitle': ['要结束这次连接吗', '要結束這次連接嗎', 'End this connection?'],
-  'bond.revokeHint': ['结束后，你们说过的话会一起消失，也找不回来。', '結束後，你們說過的話會一起消失，也找不回來。', 'Your messages disappear with it, and cannot be recovered.'],
+  'bond.revokeHint': ['结束后聊天记录仍保留，仅可查看。', '結束後聊天記錄仍保留，僅可查看。', 'History stays available to read after you end it.'],
   'bond.check': ['看看 TA 答应了没', '看看 TA 答應了沒', 'Check if they’ve said yes'],
   'bond.rule': ['每天三句话，一句不超过 40 字', '每天三句話，一句不超過 40 字', 'Three lines a day, 40 characters each'],
   'bond.say': ['说一句', '說一句', 'Say a line'],
@@ -319,6 +320,7 @@ const BT = {
   'discover.group.memory': ['记忆', '記憶', 'Memory'],
   'discover.group.climate': ['气候', '氣候', 'Climate'],
   'discover.group.tools': ['工具', '工具', 'Tools'],
+  'discover.moreTools': ['更多小工具', '更多小工具', 'More tools'],
   'discover.heroHint': ['点开看看', '點開看看', 'Open it'],
 };
 
@@ -374,17 +376,17 @@ function mountHome() {
     el.id = 'bp-morning';
     el.className = 'bp-morning';
     el.hidden = true;
-    const anchor = $('#alert-bar');
+    const anchor = $('#current-section');
     if (anchor?.parentNode) anchor.parentNode.insertBefore(el, anchor.nextSibling);
   }
 
-  // 2.11 自动提醒条：挂在预警条下面，一天最多提一次，可手动收起
+  // 2.11 自动提醒条：挂在预警区后面，一天最多提一次，可手动收起
   if (!$('#bp-auto')) {
     const el = document.createElement('div');
     el.id = 'bp-auto';
     el.className = 'bp-auto';
     el.hidden = true;
-    const anchor = $('#alert-bar');
+    const anchor = $('#warning-section');
     if (anchor?.parentNode) anchor.parentNode.insertBefore(el, anchor.nextSibling);
   }
 
@@ -402,8 +404,7 @@ function mountHome() {
     el.id = 'bp-life';
     el.className = 'bp-block';
     el.hidden = true;
-    const care = $('#bp-care');
-    if (care?.parentNode) care.parentNode.insertBefore(el, care.nextSibling);
+    $('#outing-section')?.appendChild(el);
   }
 
   if (!$('#bp-shape')) {
@@ -724,6 +725,10 @@ function personCard(person, entry, local, unread) {
 }
 
 async function renderCare() {
+  if (typeof window.__renderUnifiedFriendStrip === 'function') {
+    window.__renderUnifiedFriendStrip();
+    return;
+  }
   const box = $('#bp-care');
   if (!box) return;
   const people = FAM.getPeople();
@@ -925,7 +930,6 @@ export function updateBlueprint(state) {
   if (state.currentCity) MEM.recordDayCapsule(state.currentCity, weather);
   void renderCare();
   renderAutoAlerts(weather);
-  renderDiscoverHero(weather);
   if (state.currentPage === 'tool' && ['people', 'climate', 'colors', 'wrapped', 'warnings'].includes(state.currentTool)) {
     renderBlueprintTool(state.currentTool);
   }
@@ -934,7 +938,7 @@ export function updateBlueprint(state) {
 /* --------------------------------------------------------- 设置项 */
 
 function buildSettingsGroup() {
-  const body = $('#settings-sheet .sheet__body');
+  const body = $('#page-settings .settings-page-body');
   if (!body || $('#bp-settings')) return;
   const p = prefs();
   const group = document.createElement('div');
@@ -970,8 +974,8 @@ function buildSettingsGroup() {
       <button type="button" class="bp-switch__track" role="switch" aria-checked="${p.breathe === false ? 'false' : 'true'}" data-bp-toggle="breathe" aria-label="${esc(bt('setting.breathe'))}"></button>
     </div>
   `;
-  const about = body.querySelector('#app-group');
-  if (about?.parentNode) about.parentNode.insertBefore(group, about);
+  const anchor = body.querySelector('#settings-group-friends') || body.querySelector('#app-group');
+  if (anchor?.parentNode) anchor.parentNode.insertBefore(group, anchor);
   else body.appendChild(group);
 
   $$('[data-bp-toggle]', group).forEach((btn) => {
@@ -1569,14 +1573,12 @@ function renderBondTool() {
   body.innerHTML = `
     <div class="card">
       <div class="card__title">${esc(bt('tool.bond'))}</div>
-      <p class="bp-line--dim">${esc(bt('bond.intro'))}</p>
       ${bonds.length ? bonds.map(bondRowHTML).join('') : `<p class="bp-line--dim">${esc(bt('bond.empty'))}</p>`}
       <div class="bp-actions">
         <button type="button" class="bp-btn bp-btn--primary" data-bp="bond-create">${esc(bt('bond.create'))}</button>
         <button type="button" class="bp-btn" data-bp="bond-join">${esc(bt('bond.join'))}</button>
         <button type="button" class="bp-btn" data-bp="bond-redeem">${esc(bt('tool.redeem'))}</button>
       </div>
-      <p class="bp-line--dim" style="margin-top:0.75rem">${esc(bt('bond.rule'))} · ${BOND.remainingToday()} ${esc(bt('bond.lines'))}</p>
     </div>
     ${active.length ? `
       <div class="card">
@@ -1826,6 +1828,8 @@ async function openBondDetail(bondId) {
 }
 
 function openThreadSheet(bondId) {
+  openFriendChatByBondId(bondId);
+  return;
   const bond = BOND.getBonds().find((b) => b.id === bondId);
   if (!bond) return;
   void BOND.markRead(bondId);
@@ -2000,8 +2004,7 @@ function openThreadMenu(bondId) {
 export function openBondMessages(bondId) {
   const bond = BOND.getBonds().find((b) => b.id === bondId);
   if (!bond) return false;
-  if (bond.status === 'active') openThreadSheet(bondId);
-  else void openBondDetail(bondId);
+  openFriendChatByBondId(bondId);
   return true;
 }
 
@@ -2948,11 +2951,10 @@ const TOOL_SVG = {
 };
 
 const DISCOVER_GROUPS = [
-  ['discover.group.relations', ['people', 'bond', 'board', 'letters']],
-  ['discover.group.memory', ['diary', 'album', 'wrapped', 'warnings', 'colors', 'promises']],
-  ['discover.group.climate', ['calendar', 'climate', 'compare', 'citycompare', 'watch', 'aqimap', 'sunmoon']],
-  ['discover.group.tools', ['life', 'widget', 'sharecard', 'sky']],
+  ['discover.group.memory', ['board', 'letters', 'diary', 'album', 'wrapped', 'warnings']],
+  ['discover.group.climate', ['calendar', 'sunmoon', 'aqimap', 'climate', 'compare', 'citycompare']],
 ];
+const DISCOVER_MORE = ['promises', 'colors', 'watch', 'life', 'widget', 'sharecard', 'sky'];
 
 function toolTitle(id) {
   return BP_TOOLS.has(id) ? bt(`tool.${id}`) : t(`discover.${id}`);
@@ -3032,11 +3034,17 @@ function renderDiscoverPage() {
       </div>
       <div class="disc-row">${ids.map(toolCardHTML).join('')}</div>
     </section>`).join('')
-    // 兑换码主入口在「牵手」页；这里只留一个不显眼的弱入口
+    + `<details class="disc-more">
+         <summary class="disc-more__summary">
+           <span class="disc-more__title">${esc(bt('discover.moreTools'))}</span>
+           <span class="disc-sec__count">${DISCOVER_MORE.length}</span>
+         </summary>
+         <div class="disc-row disc-more__row">${DISCOVER_MORE.map(toolCardHTML).join('')}</div>
+       </details>`
+    // 兑换码主入口在「好友」页；这里只留一个不显眼的弱入口
     + `<div style="display:flex;justify-content:center;margin:var(--space-2) 0 var(--space-5);opacity:0.55">
          <button type="button" class="bp-btn bp-btn--ghost" data-bp="redeem-weak">${esc(bt('redeem.weakEntry'))}</button>
        </div>`;
-  renderDiscoverHero(api?.getState?.()?.weather);
 }
 
 function mountDiscoverCards() {

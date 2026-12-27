@@ -39,8 +39,9 @@
   <link rel="dns-prefetch" href="https://my2k5qny2j.re.qweatherapi.com">
 
   <!-- Styles -->
-  <link rel="stylesheet" href="styles/main.css?v=2.9.12">
-  <link rel="stylesheet" href="styles/blueprint.css?v=2.9.12">
+  <link rel="stylesheet" href="styles/main.css?v=2.10.0">
+  <link rel="stylesheet" href="styles/blueprint.css?v=2.10.0">
+  <link rel="stylesheet" href="styles/friends.css?v=2.10.0">
 
   <title>APEXON Weather</title>
 
@@ -108,6 +109,11 @@
               <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
             </svg>
           </button>
+          <button type="button" id="btn-settings-gear" class="icon-btn" data-i18n-aria="nav.settings" data-i18n-title="nav.settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
         </div>
       </div>
     </header>
@@ -148,6 +154,18 @@
             </div>
           </div>
 
+          <div id="warning-section" role="region" data-i18n-aria="aria.weatherWarnings" hidden></div>
+
+          <div class="card outing-card" id="outing-section" role="region" data-i18n-aria="aria.outing">
+            <div class="card__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem;height:1rem"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path><circle cx="12" cy="12" r="5"></circle></svg>
+              <span data-i18n="outing.title">出门前看一眼</span>
+            </div>
+            <div class="outing__body" id="outing-body">
+              <p class="outing__hint" data-i18n="outing.loading">正在挑选合适的时间…</p>
+            </div>
+          </div>
+
           <div class="hourly card" id="hourly-section" role="region" data-i18n-aria="aria.hourlyForecast">
             <div class="card__title">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem;height:1rem"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -181,6 +199,14 @@
               <div class="daily__item"><div class="daily__day skeleton" style="height:1rem;width:2.5rem;max-width:100%"></div><div class="daily__icon skeleton" style="width:1.5rem;height:1.5rem;border-radius:50%"></div><div class="daily__text skeleton" style="height:0.875rem;width:2.5rem;max-width:100%"></div><div class="daily__temp-bar skeleton" style="height:0.375rem;width:4rem;border-radius:9999px"></div><div class="daily__temp skeleton" style="height:1rem;width:3rem;max-width:100%"></div></div>
             </div>
           </div>
+
+          <div id="bp-care" class="bp-care fp-home-strip-wrap" hidden></div>
+
+          <div class="card meta-combo" id="meta-combo">
+            <div class="card__title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem;height:1rem"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <span data-i18n="metaCombo.title">气象详情</span>
+            </div>
 
           <div class="card sun-card" id="sun-section" role="region" data-i18n-aria="aria.sunriseSunset">
             <div class="card__title">
@@ -242,16 +268,6 @@
               <div class="detail"><div class="detail__icon skeleton" style="width:2.25rem;height:2.25rem;border-radius:0.5rem;flex-shrink:0"></div><div style="flex:1;min-width:0"><div class="detail__label skeleton" style="height:0.75rem;width:3rem;max-width:70%;margin-bottom:0.5rem"></div><div class="detail__value skeleton" style="height:1.25rem;width:4rem;max-width:90%"></div></div></div>
             </div>
           </div>
-
-          <!-- 今天最佳出门时段：由逐小时降水/风速/温度算分，纯本地推算，不额外请求接口 -->
-          <div class="card outing-card" id="outing-section" role="region" data-i18n-aria="aria.outing">
-            <div class="card__title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem;height:1rem"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path><circle cx="12" cy="12" r="5"></circle></svg>
-              <span data-i18n="outing.title">今天最佳出门时段</span>
-            </div>
-            <div class="outing__body" id="outing-body">
-              <p class="outing__hint" data-i18n="outing.loading">正在挑选合适的时间…</p>
-            </div>
           </div>
 
           <div class="card indices-card" id="indices-section" role="region" data-i18n-aria="aria.livingIndices">
@@ -266,8 +282,6 @@
               <div class="indices__item"><div class="indices__header"><span class="indices__icon skeleton" style="width:1.25rem;height:1.25rem;border-radius:50%"></span><span class="indices__label skeleton" style="height:0.75rem;width:3rem"></span></div><div class="indices__value skeleton" style="height:1rem;width:2.5rem;margin-top:0.5rem"></div></div>
             </div>
           </div>
-
-          <div id="warning-section" role="region" data-i18n-aria="aria.weatherWarnings" hidden></div>
 
           <button type="button" class="support-link" data-donate="1">
             <span data-i18n="donate.entry">请 APEXON 喝一杯</span>
@@ -296,11 +310,7 @@
             <h1 class="discover__title" data-i18n="discover.title">发现</h1>
             <p class="discover__subtitle" data-i18n="discover.subtitle">更多天气工具与洞察</p>
           </div>
-          <div class="disc-hero" id="disc-hero"></div>
           <div id="discover-body" class="discover__body"></div>
-          <button type="button" class="support-link" data-donate="1">
-            <span data-i18n="donate.entry">请 APEXON 喝一杯</span>
-          </button>
         </section>
 
         <!-- 支持 APEXON · 自愿打赏（Lemon Squeezy） -->
@@ -352,6 +362,220 @@
           </div>
           <div class="tool__body" id="tool-body"></div>
         </section>
+
+        <!-- Friends Page -->
+        <section id="page-friends" class="page" aria-label="Friends"></section>
+
+        <!-- Settings Page -->
+        <section id="page-settings" class="page" data-i18n-aria="settings.title">
+          <div class="tool__bar settings__bar">
+            <button type="button" id="sheet-close" class="tool__back" data-i18n-aria="common.back" data-i18n-title="common.back">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <h1 class="tool__title" data-i18n="settings.title">设置</h1>
+            <span class="tool__bar-spacer" aria-hidden="true"></span>
+          </div>
+          <div class="sheet__body settings-page-body">
+            <div class="sheet__group" id="settings-group-appearance">
+              <div class="sheet__group-title" data-i18n="settings.appearance">外观</div>
+              <div class="sheet__row sheet__row--stack">
+                <span data-i18n="settings.theme">主题模式</span>
+                <div class="segmented" id="theme-select" role="radiogroup" data-i18n-aria="settings.theme" data-value="auto">
+                  <span class="segmented__thumb" aria-hidden="true"></span>
+                  <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="auto" data-i18n="settings.themeAuto">跟随系统</button>
+                  <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="dark" data-i18n="settings.themeDark">深色</button>
+                  <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="light" data-i18n="settings.themeLight">浅色</button>
+                </div>
+              </div>
+              <div class="sheet__row sheet__row--stack">
+                <span data-i18n="settings.language">语言</span>
+                <div class="dropdown" id="lang-select" data-value="zh-CN">
+                  <button type="button" class="dropdown__trigger" aria-haspopup="listbox" aria-expanded="false" data-i18n-aria="settings.language">
+                    <span class="dropdown__value">简体中文</span>
+                    <svg class="dropdown__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <div class="dropdown__menu" role="listbox" hidden>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="zh-CN"><span>简体中文</span></button>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="zh-TW"><span>繁體中文</span></button>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="en"><span>English</span></button>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="ja"><span>日本語</span></button>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="ko"><span>한국어</span></button>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="fr"><span>Français</span></button>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="de"><span>Deutsch</span></button>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="es"><span>Español</span></button>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="pt"><span>Português</span></button>
+                    <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="ru"><span>Русский</span></button>
+                  </div>
+                </div>
+              </div>
+              <div class="sheet__row sheet__row--stack">
+                <span data-i18n="settings.tempUnit">温度单位</span>
+                <div class="segmented" id="unit-select" role="radiogroup" data-i18n-aria="settings.tempUnit" data-value="c">
+                  <span class="segmented__thumb" aria-hidden="true"></span>
+                  <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="c">°C</button>
+                  <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="f">°F</button>
+                </div>
+              </div>
+              <div class="sheet__row">
+                <span data-i18n="settings.background">动态背景</span>
+                <button type="button" id="bg-switch" class="switch" role="switch" aria-checked="true" data-i18n-aria="settings.background">
+                  <span class="switch__thumb" aria-hidden="true"></span>
+                </button>
+              </div>
+              <p class="sheet__hint" data-i18n="settings.backgroundHint">关闭后不再有背景动效，只保留静态画面。</p>
+              <div class="sheet__row">
+                <span data-i18n="settings.backgroundVideo">视频背景</span>
+                <button type="button" id="bg-video-switch" class="switch" role="switch" aria-checked="false">
+                  <span class="switch__thumb" aria-hidden="true"></span>
+                </button>
+              </div>
+              <p class="sheet__hint" data-i18n="settings.backgroundVideoHint">用全屏循环视频代替静态图，观感更强，但会明显降低帧率；核显设备不建议开启。</p>
+              <div class="sheet__row sheet__row--stack">
+                <span data-i18n="settings.motion">动效</span>
+                <div class="segmented" id="motion-select" role="radiogroup" data-i18n-aria="settings.motion" data-value="normal">
+                  <span class="segmented__thumb" aria-hidden="true"></span>
+                  <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="normal" data-i18n="settings.motionNormal">标准</button>
+                  <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="reduced" data-i18n="settings.motionReduced">减少动效</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet__group" id="settings-group-friends">
+              <div class="sheet__group-title" data-i18n="settings.friendsGroup">好友与聊天</div>
+              <div class="sheet__row">
+                <span data-i18n="settings.quietHours">夜间免打扰</span>
+                <button type="button" id="quiet-hours-switch" class="switch" role="switch" aria-checked="true" data-i18n-aria="settings.quietHours">
+                  <span class="switch__thumb" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="sheet__row" id="quiet-range-row">
+                <span data-i18n="settings.quietRange">时段</span>
+                <div class="quiet-range">
+                  <select id="quiet-start" class="quiet-select" aria-label="start">
+                    <option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option>
+                  </select>
+                  <span class="quiet-range__sep" aria-hidden="true">–</span>
+                  <select id="quiet-end" class="quiet-select" aria-label="end">
+                    <option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option>
+                  </select>
+                </div>
+              </div>
+              <div class="sheet__info">
+                <div class="sheet__row"><span data-i18n="settings.chatQuota">今日剩余</span><span id="bond-quota-info">—</span></div>
+              </div>
+            </div>
+
+            <div class="sheet__group" id="settings-group-privacy">
+              <div class="sheet__group-title" data-i18n="settings.privacyGroup">隐私与反馈</div>
+              <button type="button" id="open-privacy-btn" class="sheet__btn sheet__btn--ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span data-i18n="settings.privacyPolicy">隐私政策</span>
+              </button>
+              <button type="button" id="open-feedback-btn" class="sheet__btn sheet__btn--ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span data-i18n="settings.feedback">意见反馈</span>
+              </button>
+              <div id="feedback-box" class="feedback-box" hidden>
+                <textarea id="feedback-text" class="feedback-text" maxlength="1000" rows="4" data-i18n-placeholder="settings.feedbackPlaceholder" placeholder="写下你的问题或建议"></textarea>
+                <input id="feedback-contact" class="feedback-contact" type="text" maxlength="120" data-i18n-placeholder="settings.feedbackContact" placeholder="联系方式（选填）">
+                <button type="button" id="feedback-submit" class="sheet__btn sheet__btn--primary"><span data-i18n="settings.feedbackSubmit">提交</span></button>
+                <p id="feedback-status" class="sheet__hint" hidden></p>
+              </div>
+            </div>
+
+            <div class="sheet__group">
+              <div class="sheet__group-title" data-i18n="settings.data">数据</div>
+              <button type="button" id="clear-cache" class="sheet__btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <span data-i18n="settings.clearCache">清除缓存</span>
+              </button>
+            </div>
+
+            <div class="sheet__group" id="sync-group">
+              <div class="sheet__group-title" data-i18n="sync.title">同步与备份</div>
+              <p class="sheet__hint" data-i18n="sync.desc">同一个同步码，手机、电脑、网页共用一份城市与设置。</p>
+              <div class="sheet__info">
+                <div class="sheet__row"><span data-i18n="sync.code">同步码</span><span id="sync-code" class="sheet__code">—</span></div>
+                <div class="sheet__row"><span data-i18n="sync.last">上次同步</span><span id="sync-last">—</span></div>
+              </div>
+              <input id="sync-code-input" class="sheet__code-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
+              <button type="button" id="sync-code-use" class="sheet__btn sheet__btn--ghost">
+                <span data-i18n="sync.useCode">使用这个同步码</span>
+              </button>
+              <button type="button" id="sync-copy" class="sheet__btn sheet__btn--ghost">
+                <span data-i18n="sync.copy">复制同步码</span>
+              </button>
+              <button type="button" id="sync-upload" class="sheet__btn">
+                <span data-i18n="sync.upload">上传到云端</span>
+              </button>
+              <button type="button" id="sync-download" class="sheet__btn">
+                <span data-i18n="sync.download">从云端恢复</span>
+              </button>
+              <button type="button" id="sync-export" class="sheet__btn">
+                <span data-i18n="sync.export">导出备份文件</span>
+              </button>
+              <button type="button" id="sync-import" class="sheet__btn">
+                <span data-i18n="sync.import">导入备份文件</span>
+              </button>
+              <input type="file" id="sync-import-file" accept="application/json,.json" hidden>
+              <p class="sheet__hint" id="sync-status" hidden></p>
+            </div>
+
+            <div class="sheet__group" id="app-group">
+              <div class="sheet__group-title" data-i18n="settings.appGroup">应用</div>
+              <div class="sheet__row" id="install-row" hidden>
+                <span data-i18n="install.title">安装到桌面</span>
+                <button type="button" id="install-app" class="sheet__btn sheet__btn--ghost" style="width:auto;min-width:4.5rem;padding:0 .75rem;height:2.125rem" hidden>
+                  <span data-i18n="install.action">安装</span>
+                </button>
+              </div>
+              <p class="sheet__hint" id="install-hint" hidden></p>
+              <button type="button" id="account-logout" class="sheet__btn sheet__btn--danger" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                <span data-i18n="account.signOut">退出登录</span>
+              </button>
+              <button type="button" id="app-exit" class="sheet__btn sheet__btn--danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+                <span data-i18n="settings.exitApp">退出应用</span>
+              </button>
+            </div>
+
+            <div class="sheet__group">
+              <div class="sheet__group-title" data-i18n="settings.about">关于</div>
+              <div class="sheet__info">
+                <div class="sheet__row"><span data-i18n="settings.version">版本</span><span id="about-version">2.10.0</span></div>
+                <div class="sheet__row"><span data-i18n="settings.device">设备机型</span><span id="about-device">—</span></div>
+                <div class="sheet__row"><span data-i18n="settings.safeArea">安全区实测</span><span id="about-safe">—</span></div>
+                <div class="sheet__row"><span data-i18n="settings.dataSource">数据来源</span><span>和风天气</span></div>
+              </div>
+              <button type="button" id="check-update" class="sheet__btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <span data-i18n="settings.checkUpdate">检查更新</span>
+              </button>
+              <a id="download-app" class="sheet__btn" href="https://apexon.qzz.io/apps.html" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span data-i18n="settings.downloadApp">下载 App 安装包</span>
+              </a>
+              <button type="button" class="sheet__btn sheet__btn--ghost" data-donate="1">
+                <span data-i18n="donate.entry">请 APEXON 喝一杯</span>
+              </button>
+              <div class="sheet__changelog">
+                <div class="sheet__changelog-head">
+                  <span class="sheet__changelog-title" data-i18n="settings.changelog">更新内容</span>
+                  <span class="sheet__changelog-current" id="changelog-current">v2.10.0</span>
+                </div>
+                <div id="changelog-latest"></div>
+                <details class="sheet__changelog-history">
+                  <summary>
+                    <span data-i18n="settings.changelogHistory">历史更新</span>
+                    <span class="sheet__changelog-count" id="changelog-history-count"></span>
+                  </summary>
+                  <div id="changelog-history-list"></div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
 
@@ -374,268 +598,17 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
           <span class="nav__label" data-i18n="nav.cities">城市</span>
         </button>
+        <button type="button" id="nav-friends" class="nav__item" data-nav="friends" data-i18n-aria="nav.friends">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          <span class="nav__label" data-i18n="nav.friends">好友</span>
+          <span class="nav__unread-dot" id="nav-friends-dot" hidden></span>
+        </button>
         <button type="button" id="nav-discover" class="nav__item" data-nav="discover" data-i18n-aria="discover.title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6"></polygon></svg>
           <span class="nav__label" data-i18n="discover.title">发现</span>
         </button>
-        <button type="button" id="nav-settings" class="nav__item" data-nav="settings" data-i18n-aria="nav.settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-          <span class="nav__label" data-i18n="nav.settings">设置</span>
-        </button>
       </div>
     </nav>
-
-    <!-- 设置底部弹窗（Bottom Sheet）-->
-    <div id="settings-sheet" class="sheet-overlay" hidden>
-      <div class="sheet">
-        <div class="sheet__handle"></div>
-        <div class="sheet__header">
-          <h2 class="sheet__title" data-i18n="settings.title">设置</h2>
-          <button type="button" id="sheet-close" class="icon-btn" data-i18n-aria="settings.close">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.25rem;height:1.25rem"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-          </button>
-        </div>
-        <div class="sheet__body">
-          <div class="sheet__group">
-            <div class="sheet__group-title" data-i18n="settings.appearance">外观</div>
-            <div class="sheet__row sheet__row--stack">
-              <span data-i18n="settings.theme">主题模式</span>
-              <div class="segmented" id="theme-select" role="radiogroup" data-i18n-aria="settings.theme" data-value="auto">
-                <span class="segmented__thumb" aria-hidden="true"></span>
-                <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="auto" data-i18n="settings.themeAuto">跟随系统</button>
-                <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="dark" data-i18n="settings.themeDark">深色</button>
-                <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="light" data-i18n="settings.themeLight">浅色</button>
-              </div>
-            </div>
-            <div class="sheet__row sheet__row--stack">
-              <span data-i18n="settings.language">语言</span>
-              <div class="dropdown" id="lang-select" data-value="zh-CN">
-                <button type="button" class="dropdown__trigger" aria-haspopup="listbox" aria-expanded="false" data-i18n-aria="settings.language">
-                  <span class="dropdown__value">简体中文</span>
-                  <svg class="dropdown__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="dropdown__menu" role="listbox" hidden>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="zh-CN"><span>简体中文</span></button>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="zh-TW"><span>繁體中文</span></button>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="en"><span>English</span></button>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="ja"><span>日本語</span></button>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="ko"><span>한국어</span></button>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="fr"><span>Français</span></button>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="de"><span>Deutsch</span></button>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="es"><span>Español</span></button>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="pt"><span>Português</span></button>
-                  <button type="button" class="dropdown__opt" role="option" aria-selected="false" data-value="ru"><span>Русский</span></button>
-                </div>
-              </div>
-            </div>
-            <div class="sheet__row sheet__row--stack">
-              <span data-i18n="settings.tempUnit">温度单位</span>
-              <div class="segmented" id="unit-select" role="radiogroup" data-i18n-aria="settings.tempUnit" data-value="c">
-                <span class="segmented__thumb" aria-hidden="true"></span>
-                <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="c">°C</button>
-                <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="f">°F</button>
-              </div>
-            </div>
-            <div class="sheet__row">
-              <span data-i18n="settings.background">动态背景</span>
-              <button type="button" id="bg-switch" class="switch" role="switch" aria-checked="true" data-i18n-aria="settings.background">
-                <span class="switch__thumb" aria-hidden="true"></span>
-              </button>
-            </div>
-            <p class="sheet__hint" data-i18n="settings.backgroundHint">关闭后不再有背景动效，只保留静态画面。</p>
-            <div class="sheet__row">
-              <span data-i18n="settings.backgroundVideo">视频背景</span>
-              <button type="button" id="bg-video-switch" class="switch" role="switch" aria-checked="false">
-                <span class="switch__thumb" aria-hidden="true"></span>
-              </button>
-            </div>
-            <p class="sheet__hint" data-i18n="settings.backgroundVideoHint">用全屏循环视频代替静态图，观感更强，但会明显降低帧率；核显设备不建议开启。</p>
-            <div class="sheet__row sheet__row--stack">
-              <span data-i18n="settings.motion">动效</span>
-              <div class="segmented" id="motion-select" role="radiogroup" data-i18n-aria="settings.motion" data-value="normal">
-                <span class="segmented__thumb" aria-hidden="true"></span>
-                <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="normal" data-i18n="settings.motionNormal">标准</button>
-                <button type="button" class="segmented__opt" role="radio" aria-checked="false" data-value="reduced" data-i18n="settings.motionReduced">减少动效</button>
-              </div>
-            </div>
-          </div>
-          <div class="sheet__group">
-            <div class="sheet__group-title" data-i18n="settings.data">数据</div>
-            <button type="button" id="clear-cache" class="sheet__btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-              <span data-i18n="settings.clearCache">清除缓存</span>
-            </button>
-          </div>
-          <div class="sheet__group" id="sync-group">
-            <div class="sheet__group-title" data-i18n="sync.title">同步与备份</div>
-            <p class="sheet__hint" data-i18n="sync.desc">同一个同步码，手机、电脑、网页共用一份城市与设置。</p>
-            <div class="sheet__info">
-              <div class="sheet__row"><span data-i18n="sync.code">同步码</span><span id="sync-code" class="sheet__code">—</span></div>
-              <div class="sheet__row"><span data-i18n="sync.last">上次同步</span><span id="sync-last">—</span></div>
-            </div>
-            <input id="sync-code-input" class="sheet__code-input" type="text" inputmode="text"
-              autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
-            <button type="button" id="sync-code-use" class="sheet__btn sheet__btn--ghost">
-              <span data-i18n="sync.useCode">使用这个同步码</span>
-            </button>
-            <button type="button" id="sync-copy" class="sheet__btn sheet__btn--ghost">
-              <span data-i18n="sync.copy">复制同步码</span>
-            </button>
-            <button type="button" id="sync-upload" class="sheet__btn">
-              <span data-i18n="sync.upload">上传到云端</span>
-            </button>
-            <button type="button" id="sync-download" class="sheet__btn">
-              <span data-i18n="sync.download">从云端恢复</span>
-            </button>
-            <button type="button" id="sync-export" class="sheet__btn">
-              <span data-i18n="sync.export">导出备份文件</span>
-            </button>
-            <button type="button" id="sync-import" class="sheet__btn">
-              <span data-i18n="sync.import">导入备份文件</span>
-            </button>
-            <input type="file" id="sync-import-file" accept="application/json,.json" hidden>
-            <p class="sheet__hint" id="sync-status" hidden></p>
-          </div>
-          <div class="sheet__group" id="account-group">
-            <div class="sheet__group-title" data-i18n="account.title">账号与用量</div>
-            <div class="sheet__info">
-              <div class="sheet__row"><span data-i18n="account.status">登录状态</span><span id="account-status">—</span></div>
-              <div class="sheet__row"><span data-i18n="account.usage">今日接口调用</span><span id="account-usage">—</span></div>
-            </div>
-            <button type="button" class="sheet__btn sheet__btn--ghost" data-donate="1">
-              <span data-i18n="donate.entry">请 APEXON 喝一杯</span>
-            </button>
-          </div>
-          <div class="sheet__group" id="app-group">
-            <div class="sheet__group-title" data-i18n="settings.appGroup">应用</div>
-            <div class="sheet__row" id="install-row" hidden>
-              <span data-i18n="install.title">安装到桌面</span>
-              <button type="button" id="install-app" class="sheet__btn sheet__btn--ghost"
-                style="width:auto;min-width:4.5rem;padding:0 .75rem;height:2.125rem" hidden>
-                <span data-i18n="install.action">安装</span>
-              </button>
-            </div>
-            <p class="sheet__hint" id="install-hint" hidden></p>
-            <button type="button" id="account-logout" class="sheet__btn sheet__btn--danger" hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-              <span data-i18n="account.signOut">退出登录</span>
-            </button>
-            <button type="button" id="app-exit" class="sheet__btn sheet__btn--danger">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
-              <span data-i18n="settings.exitApp">退出应用</span>
-            </button>
-          </div>
-          <div class="sheet__group">
-            <div class="sheet__group-title" data-i18n="settings.about">关于</div>
-            <div class="sheet__info">
-              <div class="sheet__row"><span data-i18n="settings.version">版本</span><span id="about-version">2.9.12</span></div>
-              <div class="sheet__row"><span data-i18n="settings.device">设备机型</span><span id="about-device">—</span></div>
-              <div class="sheet__row"><span data-i18n="settings.safeArea">安全区实测</span><span id="about-safe">—</span></div>
-              <div class="sheet__row"><span data-i18n="settings.dataSource">数据来源</span><span>和风天气</span></div>
-            </div>
-            <button type="button" id="check-update" class="sheet__btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-              <span data-i18n="settings.checkUpdate">检查更新</span>
-            </button>
-            <a id="download-app" class="sheet__btn" href="https://apexon.qzz.io/apps.html" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.125rem;height:1.125rem"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              <span data-i18n="settings.downloadApp">下载 App 安装包</span>
-            </a>
-            <div class="sheet__changelog">
-              <div class="sheet__changelog-head">
-                <span class="sheet__changelog-title" data-i18n="settings.changelog">更新内容</span>
-                <span class="sheet__changelog-current" id="changelog-current">v2.9.9</span>
-              </div>
-              <div id="changelog-latest"></div>
-              <details class="sheet__changelog-history">
-                <summary>
-                  <span data-i18n="settings.changelogHistory">历史更新</span>
-                  <span class="sheet__changelog-count" id="changelog-history-count"></span>
-                </summary>
-                <div id="changelog-history-list"></div>
-              <div class="sheet__changelog-version">v1.9.0</div>
-              <ul class="sheet__changelog-list">
-                <li>超宽屏（≥1200px）hero 改为双列：右侧新增"未来 3 小时降水"面板，按降水概率分档配色，填掉全幅横幅两侧的空白</li>
-                <li>当前温度改为数字滚动动效：切换城市或刷新时逐位从旧值滚到新值，而不是整块跳变</li>
-                <li>hero 结构改为只建一次、之后只更新文本，避免每次刷新重建 DOM 造成的闪烁</li>
-                <li>体感/湿度/风力三个标签接入多语言，切换语言即时生效</li>
-              </ul>
-              <div class="sheet__changelog-version">v1.8.2</div>
-              <ul class="sheet__changelog-list">
-                <li>顶栏高度改为恒定：滚动不再压缩内边距，修复 sticky 搜索框与顶栏底边的错位</li>
-                <li>视频预热移出首屏关键路径：8 个场景约 26MB 改为浏览器空闲时逐个预热，首屏更快</li>
-                <li>切换主题时大面积色块平滑过渡，不再生硬跳变（仅切换瞬间生效，首屏不播动画）</li>
-                <li>hero 天气图标加大，与大号温度形成视觉配重</li>
-                <li>三级文字色（小号标签）在明暗两种主题下都提升到 4.5:1 以上，更清晰</li>
-                <li>键盘焦点环改用自适应品牌文字色，暗色底上更清晰</li>
-              </ul>
-              <div class="sheet__changelog-version">v1.8.1</div>
-              <ul class="sheet__changelog-list">
-                <li>重建视觉层级：去掉光晕与卡片套卡片双边框，改为 1px 内高光 + 柔和投影，卡片内元素只用明度分层</li>
-                <li>首屏 hero 重做：天气视频铺底、内容底部锚定在渐隐区之上、毛玻璃数据胶囊，白字由遮罩保证可读</li>
-                <li>修复切页与启动时滚动位置带平滑动画的问题，现在瞬时归顶</li>
-                <li>修复暗色模式下品牌色文字对比度不足，新增自适应品牌文字色</li>
-                <li>空气质量与预警卡片配色改为主题令牌，暗色下自动提亮，不再写内联样式</li>
-                <li>加载体验：移除全屏遮罩，统一为顶部细进度条 + 骨架屏，避免遮挡内容</li>
-                <li>修复生活指数拉取失败时骨架屏永久停留</li>
-                <li>修复桌面端网格失效（此前误挂在 .main__inner 上，导致所有 grid-area 落空）</li>
-              </ul>
-              <div class="sheet__changelog-version">v1.8.0</div>
-              <ul class="sheet__changelog-list" data-i18n="changelog.v180" data-i18n-type="array"></ul>
-              <div class="sheet__changelog-version">v1.7.0</div>
-              <ul class="sheet__changelog-list">
-                <li>全场景写实风天气视频背景：晴天/多云/雨天/夜晚/雷暴/雪天/阴天/雾天均使用视频</li>
-                <li>修复滚动bug：直接上滑无法滚动的问题已解决</li>
-                <li>修复页面加载时滚动位置在底部的问题，现在始终从顶部开始</li>
-                <li>顶部导航重新设计：透明背景+城市名+定位/刷新按钮，滚动时自动显示毛玻璃背景</li>
-                <li>点击城市名可快速跳转城市搜索页</li>
-                <li>搜索框重新设计：苹果风格大圆角，更大的输入字体</li>
-              </ul>
-              <div class="sheet__changelog-version">v1.6.0</div>
-              <ul class="sheet__changelog-list">
-                <li>参考苹果/和风/彩云天气布局全面重构：当前→24h→7天→日出日落→空气质量→详情→生活指数</li>
-                <li>新增日出日落弧线卡片，实时显示太阳位置轨迹</li>
-                <li>7天预报新增天气描述文字（晴/多云/雨等），温度范围条加宽</li>
-                <li>24h预报新增"现在"高亮标记，当前小时卡片带品牌色背景</li>
-                <li>空气质量卡片新增污染物详情网格（PM2.5/PM10/O₃/SO₂/NO₂/CO）</li>
-                <li>当前天气新增今日高低温显示和体感温度</li>
-                <li>生活指数卡片骨架屏预置，加载体验更流畅</li>
-                <li>城市列表新增实时温度和天气图标显示</li>
-                <li>搜索新增加载状态指示器</li>
-                <li>下拉刷新优化：触觉反馈+动画流畅度提升</li>
-                <li>卡片间距和视觉分隔优化，参考微信/小红书卡片设计</li>
-                <li>桌面端三列布局：生活指数和预警区域正确纳入网格</li>
-                <li>天气背景视频降级图片修复：所有场景均有对应后备图片</li>
-                <li>滚动性能优化：GPU加速+布局隔离+动量滚动</li>
-              </ul>
-              <div class="sheet__changelog-version">v1.5.0</div>
-              <ul class="sheet__changelog-list">
-                <li>重写生活指数：使用和风 API 返回的指数名称和详细建议文案，不再显示"较不易"等不通顺的值</li>
-                <li>修复雾天误判：夜晚不再将所有 500+ 天气代码错误映射为雾天</li>
-                <li>降水量优化：无降水时显示"无降水"而非"0 mm"</li>
-                <li>24h 预报布局优化：增大内边距，改为 proximity 滑动模式，体验更顺滑</li>
-                <li>页面滚动性能优化：添加 GPU 加速和布局隔离</li>
-                <li>设置页新增更新内容日志</li>
-              </ul>
-              <div class="sheet__changelog-version">v1.4.0</div>
-              <ul class="sheet__changelog-list">
-                <li>上半屏天气背景改为视频播放（雨天/晴天/多云）</li>
-                <li>视频播放失败自动降级为写实图片</li>
-                <li>切换天气背景时 0.8 秒交叉淡入淡出</li>
-                <li>5 分钟自动静默刷新 + 下拉刷新</li>
-              </ul>
-              <div class="sheet__changelog-version">v1.3.0</div>
-              <ul class="sheet__changelog-list">
-                <li>写实风天气图片背景系统</li>
-                <li>去除了刷新指示器图标</li>
-                <li>静默刷新模式，不再全屏遮罩</li>
-              </ul>
-              </details>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
 
     <!-- 7天预报详情弹窗 -->
     <div id="daily-detail" class="sheet-overlay" hidden>
@@ -755,6 +728,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=2.9.12"></script>
+  <script type="module" src="js/app.js?v=2.10.0"></script>
 </body>
 </html>

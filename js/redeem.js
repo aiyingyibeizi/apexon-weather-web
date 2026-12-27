@@ -13,7 +13,7 @@
  *  - 所有网络失败都返回结构化错误，不抛异常，界面只负责映射文案。
  */
 
-import { getDeviceId } from './config.js';
+import { getClientMeta } from './config.js';
 import { storage } from './common.js';
 
 const API = 'https://weather-api.apexon.qzz.io';
@@ -67,7 +67,7 @@ export async function redeem(code) {
 
   const { ok, status, data } = await post('/redeem', {
     code: clean,
-    deviceId: getDeviceId() || '',
+    ...getClientMeta(),
   });
 
   if (ok && data && data.ok && data.unlimited) {

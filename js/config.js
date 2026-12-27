@@ -72,12 +72,12 @@ export const CONFIG = {
   },
 
   // 版本号，用于缓存清理
-  appVersion: '2.9.12',
+  appVersion: '2.10.0',
 
   // 当前安装包的 versionCode，必须与 dist/android/app/build.gradle 保持一致。
   // 原生更新检测会用它和远端清单（/apps/apps.json）的 versionCode 比对。
   // tools/make-app-json.py 会在构建时校验两者一致，不一致直接报错。
-  versionCode: 48,
+  versionCode: 49,
 
   // 应用内原生更新的远端清单地址。
   // 域名上由 /apps/apps.json 统一维护：网站发布页 /apps.html 与 App 端读同一份清单，
@@ -159,6 +159,44 @@ export function getDeviceId() {
     }
   }
   return id;
+}
+
+/** 四端统一上报元信息：platform ∈ android / ios / windows / web */
+export function getClientMeta() {
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  const isCap = typeof window !== 'undefined' && window.Capacitor
+    && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform();
+  const isWinDesktop = (typeof window !== 'undefined' && !!window.ApexonDesktop)
+    || /Electron|WebView2/i.test(ua) && /Windows/i.test(ua)
+    || (typeof location !== 'undefined' && location.protocol === 'file:');
+  let os = 'Other';
+  let mobile = 'web';
+  const androidMatch = ua.match(/Android ([\d.]+)/i);
+  const iosMatch = ua.match(/OS ([\d_]+)/);
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    mobile = 'ios';
+    os = `iOS ${(iosMatch ? iosMatch[1] : '').replace(/_/g, '.')}`.trim();
+  } else if (androidMatch) {
+    mobile = 'android';
+    os = `Android ${androidMatch[1]}`;
+  } else if (/Windows/i.test(ua)) {
+    mobile = 'windows';
+    os = 'Windows';
+  } else if (/Mac OS X/i.test(ua)) {
+    os = 'macOS';
+  } else if (/Linux/i.test(ua)) {
+    os = 'Linux';
+  }
+  let platform = mobile;
+  if (isWinDesktop) platform = 'windows';
+  else if (isCap && mobile === 'ios') platform = 'ios';
+  else if (isCap && mobile === 'android') platform = 'android';
+  return {
+    deviceId: getDeviceId(),
+    platform,
+    os,
+    appVersion: CONFIG.appVersion,
+  };
 }
 
 /**
