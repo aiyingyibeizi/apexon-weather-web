@@ -5,7 +5,7 @@
       "id": "apexon-weather",
       "name": "APEXON 天气",
       "tagline": "把「看一眼天气」这件事做到极致",
-      "icon": "apps/apexon-weather-icon.png?v=48",
+      "icon": "apps/apexon-weather-icon.png?v=49",
       "platform": "android",
       "requirements": "Android 7.0+",
       "description": "实时天气、24 小时逐时预报、7 天趋势、空气质量与灾害预警，一屏读完。动态背景随天气切换，离线也能看上一份数据。",
@@ -15,20 +15,24 @@
         "离线可用"
       ],
       "latest": {
-        "version": "2.9.12",
-        "versionCode": 48,
+        "version": "2.10.0",
+        "versionCode": 49,
         "packageType": "apk",
-        "date": "2026-12-04",
-        "size": "36.52 MB",
-        "file": "apps/apexon-weather-2.9.12.apk?v=48",
-        "downloadUrl": "https://weather.apexon.qzz.io/apps/apexon-weather-2.9.12.apk?v=48",
-        "sha256": "0acf6d9ed5d4e8c250be76311cd3cc8348ed6c9fd6ec88565c59d840551dd851",
+        "date": "2026-12-27",
+        "size": "36.69 MB",
+        "file": "apps/apexon-weather-2.10.0.apk?v=49",
+        "downloadUrl": "https://weather.apexon.qzz.io/apps/apexon-weather-2.10.0.apk?v=49",
+        "sha256": "281a98ea6a013c79cc433b1cdaa3d48b10b65f532613179cf81f529cb2354567",
         "minSdk": 24,
         "changelog": [
-          "首页顶部新增公告条：管理员在控制台发布后，打开即见，可手动关闭；换成新公告会重新出现。",
-          "后台可设置最低版本：低于门槛的客户端会先提示更新，避免旧版本继续使用。"
+          "底部导航改为 天气 / 城市 / 好友 / 发现，设置移到首页右上角齿轮，改为全屏独立设置页。",
+          "好友与聊天合并为独立页面：单向牵挂与双向牵手同页管理，支持自己起昵称或随机生成、单方面备注、全屏聊天、已读与 2 分钟撤回、聊天记录导出。",
+          "普通用户每天 30 条、每条 140 字；兑换码或长期关系不限量；夜间免打扰可调时段。",
+          "聊天记录服务端永久归档；解除、到期、拉黑均保留只读历史，「删除对话」只清界面显示。",
+          "首页重排：预警合一、出门前看一眼、24h 曲线标注最冷最热、气象详情合并、生活指数折叠；发现页精简并折叠低频工具。",
+          "新增 10 语言隐私政策、首启同意弹窗、意见反馈、24h 天气名片、纪念日与「同一片天」分享图。"
         ],
-        "windowsFile": "apps/apexon-weather-setup-2.9.12.exe?v=48",
+        "windowsFile": "apps/apexon-weather-setup-2.10.0.exe?v=49",
         "webUrl": "https://weather.apexon.qzz.io/"
       }
     }
